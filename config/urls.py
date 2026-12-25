@@ -25,8 +25,48 @@ urlpatterns = [path("health/", health, name="health")]
 if "django.contrib.auth" in settings.INSTALLED_APPS:
     from config import account_views
 
+    from django.shortcuts import redirect, render
+    from django.contrib.auth import logout
+    from django.http import HttpResponseForbidden
+    from django.views.decorators.http import require_http_methods
+
+    def workspace_role(user):
+        if user.is_superuser:
+            return "admin"
+        if user.groups.filter(name="Purchase").exists():
+            return "purchase"
+        if user.groups.filter(name="Vendor").exists():
+            return "vendor"
+        return None
+
+    def workspace(role):
+        @never_cache
+        @require_http_methods(["GET", "HEAD", "POST"])
+        def view(request):
+            if not request.user.is_authenticated:
+                return account_views.sign_in(request)
+            if workspace_role(request.user) != role:
+                return HttpResponseForbidden("This account cannot access this workspace.")
+            return account_views.dashboard(request)
+        return view
+
+    @never_cache
+    def landing(request):
+        if not request.user.is_authenticated:
+            return account_views.sign_in(request)
+        role = workspace_role(request.user)
+        if role is None:
+            return HttpResponseForbidden("No workspace assigned.")
+        return redirect({"admin": "admin_workspace", "purchase": "purchase_workspace",
+                         "vendor": "vendor_workspace"}[role])
+
     urlpatterns += [
-        path("", account_views.dashboard, name="dashboard"),
+        path("", workspace("vendor"), name="vendor_workspace"),
+        path("admin", workspace("admin"), name="admin_workspace"),
+        path("admin/", workspace("admin")),
+        path("purchase", workspace("purchase"), name="purchase_workspace"),
+        path("purchase/", workspace("purchase")),
+        path("accounts/dashboard/", landing, name="dashboard"),
         path("accounts/login/", account_views.sign_in, name="login"),
         path("accounts/logout/", account_views.sign_out, name="logout"),
         path("accounts/password/change/", account_views.change_password, name="change_password"),
