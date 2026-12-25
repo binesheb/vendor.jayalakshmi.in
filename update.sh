@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 umask 077
-for cmd in git docker flock sha256sum; do command -v "$cmd" >/dev/null; done
+for cmd in git docker flock sha256sum curl openssl python3; do command -v "$cmd" >/dev/null; done
 [[ -f .env && ! -L .env ]] || { echo "Installation required." >&2; exit 1; }
 exec 9>.deployment.lock
 flock -n 9 || { echo "Another deployment operation is running." >&2; exit 1; }

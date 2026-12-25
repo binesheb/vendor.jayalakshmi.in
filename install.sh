@@ -9,6 +9,7 @@ command -v openssl >/dev/null || { echo "OpenSSL required" >&2; exit 1; }
 command -v python3 >/dev/null
 command -v flock >/dev/null
 command -v ss >/dev/null || { echo "ss required" >&2; exit 1; }
+command -v curl >/dev/null || { echo "curl required" >&2; exit 1; }
 [[ ! -e .env ]] || { echo "Existing .env found; refusing to overwrite." >&2; exit 1; }
 read -r -p "Host port [3005]: " port
 port=${port:-3005}
