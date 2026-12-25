@@ -5,12 +5,12 @@ from django.shortcuts import get_object_or_404, render, redirect
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from .models import Product, Master, Allocation
-from .review import allowed
+from config.rbac import permitted
 
 @never_cache
 @require_http_methods(["GET","POST"])
 def allocate(request, pk):
-    if not allowed(request.user):
+    if not permitted(request.user,"allocation_read") or (request.method=="POST" and not permitted(request.user,"allocation_write")):
         return HttpResponseForbidden("Purchase access required.")
     with transaction.atomic():
         product = get_object_or_404(Product.objects.select_for_update().defer("photo"),pk=pk,status="approved")
