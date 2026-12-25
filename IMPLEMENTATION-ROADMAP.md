@@ -84,3 +84,248 @@ Approved and implemented: 40 fabrics, 50 designs, 96 colours; migration 0010 pre
 
 ### Unified vendor management
 Account and profile creation atomic, active by default; inline profile edit/reset, synchronized toggles, legacy profile routes redirect, product history links. Existing disabled records preserved until explicit administrator action. Source implementation through 27d71b8557e17a483919e39e207dd65efa2cfdba. Automatic Foundation CI removed by owner approval at 4a74d638d7222092d30cbd6152678f2ba0ef7cc1; retain manual tests. Runtime and mobile acceptance OPEN. Existing accounts without profiles require real business details from administrator.
+
+
+## SRM expansion — Decision 001 approved
+Only SRM-001–008 documentation authorized. Remaining items require separate approval. Existing VP evidence retained; no automatic CI. Owner unassigned unless explicitly designated. For each item record severity, implementation evidence, reviewer/date and residual risk before verification; no status implies production acceptance.
+
+### A
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-001 | Reconcile PRD | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+| SRM-002 | Implementation tracker | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+| SRM-003 | Indian compliance register | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+| SRM-004 | Data dictionary | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+| SRM-005 | Central business rules | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+| SRM-006 | Company and showroom hierarchy | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+| SRM-007 | Financial year and numbering | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+| SRM-008 | System configuration | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+
+### B
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-009 | Granular RBAC | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate granular rbac with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-010 | Showroom and department restrictions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate showroom and department restrictions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-011 | Vendor isolation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor isolation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-012 | MFA and passkeys | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate mfa and passkeys with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-013 | Password and sessions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate password and sessions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-014 | Login abuse protection | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate login abuse protection with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-015 | Audit trail | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate audit trail with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-016 | API credentials | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate api credentials with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-017 | Private documents | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate private documents with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-018 | Incident management | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate incident management with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-019 | Maker checker | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate maker checker with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-020 | Active sessions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate active sessions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### C
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-021 | Unified vendor profile | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate unified vendor profile with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-022 | Vendor codes | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor codes with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-023 | Multiple contacts | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate multiple contacts with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-024 | Multiple addresses | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate multiple addresses with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-025 | GST registration | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate gst registration with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-026 | PAN and tax | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate pan and tax with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-027 | MSME Udyam | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate msme udyam with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-028 | Bank accounts | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate bank accounts with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-029 | Document verification | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate document verification with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-030 | Expiry reminders | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate expiry reminders with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-031 | Payment terms | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate payment terms with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-032 | Agreements | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate agreements with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-033 | Category specialization | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate category specialization with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-034 | Vendor classification | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor classification with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-035 | Scorecard | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate scorecard with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-036 | Suspension | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate suspension with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-037 | Activity timeline | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate activity timeline with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-038 | Duplicate detection | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate duplicate detection with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-039 | Bulk import export | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate bulk import export with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-040 | Self service changes | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate self service changes with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### D
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-041 | Category hierarchy | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate category hierarchy with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-042 | Fabric composition | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate fabric composition with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-043 | Multiple design attributes | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate multiple design attributes with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-044 | Colour families | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate colour families with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-045 | Sizes | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate sizes with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-046 | Brands and collections | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate brands and collections with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-047 | HSN | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate hsn with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-048 | Units | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate units with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-049 | Product reference | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate product reference with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-050 | Vendor SKU | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor sku with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-051 | MOQ | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate moq with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-052 | Price slabs | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate price slabs with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-053 | Availability validity | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate availability validity with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-054 | Multiple images | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate multiple images with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-055 | Secure thumbnails | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate secure thumbnails with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-056 | HEIC | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate heic with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-057 | Duplicate detection | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate duplicate detection with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-058 | Version history | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate version history with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-059 | Bulk submissions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate bulk submissions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-060 | Camera gallery | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate camera gallery with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-061 | Upload retry drafts | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate upload retry drafts with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-062 | Search filters | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate search filters with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-063 | Duplicate for colour | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate duplicate for colour with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-064 | Seasonal catalogues | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate seasonal catalogues with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### E
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-065 | Visual buying board | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate visual buying board with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-066 | Side by side comparison | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate side by side comparison with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-067 | Price comparison | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate price comparison with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-068 | Shortlist | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate shortlist with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-069 | Collaboration | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate collaboration with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-070 | Negotiation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate negotiation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-071 | RFQ | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate rfq with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-072 | Quotation comparison | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate quotation comparison with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-073 | Multilevel approvals | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate multilevel approvals with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-074 | Approval limits | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate approval limits with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-075 | Budgets | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate budgets with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-076 | Budget utilization | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate budget utilization with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-077 | Approval turnaround | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate approval turnaround with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-078 | Alternatives | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate alternatives with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-079 | Samples | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate samples with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-080 | Decision history | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate decision history with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-081 | Bulk decisions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate bulk decisions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-082 | Reorder | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate reorder with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### F
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-083 | Requisitions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate requisitions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-084 | Purchase orders | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate purchase orders with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-085 | PO approval | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate po approval with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-086 | PO numbering | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate po numbering with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-087 | PDF PO | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate pdf po with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-088 | Acknowledgement | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate acknowledgement with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-089 | Amendments | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate amendments with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-090 | Partial acceptance | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate partial acceptance with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-091 | Cancellation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate cancellation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-092 | Open PO monitoring | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate open po monitoring with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-093 | Rate agreements | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate rate agreements with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-094 | Closure | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate closure with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### G
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-095 | Central purchasing | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate central purchasing with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-096 | Direct showroom | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate direct showroom with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-097 | Quantity allocation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate quantity allocation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-098 | Delivery instructions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate delivery instructions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-099 | Revision history | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate revision history with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-100 | Reservation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate reservation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-101 | Budget allocation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate budget allocation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-102 | Sales recommendations | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate sales recommendations with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-103 | Stock recommendations | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate stock recommendations with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-104 | Redistribution | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate redistribution with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-105 | Confirmation locking | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate confirmation locking with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### H
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-106 | Shipment notification | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate shipment notification with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-107 | Dispatch ETA | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate dispatch eta with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-108 | Transport tracking | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate transport tracking with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-109 | E-way bill | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate e-way bill with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-110 | Partial delivery | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate partial delivery with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-111 | GRN | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate grn with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-112 | Quantity verification | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate quantity verification with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-113 | Quality inspection | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate quality inspection with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-114 | Damage | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate damage with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-115 | Shortage excess | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate shortage excess with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-116 | Returns | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate returns with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-117 | Replacement | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate replacement with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-118 | Debit note | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate debit note with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-119 | Delay escalation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate delay escalation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-120 | On-time performance | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate on-time performance with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### I
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-121 | Invoice submission | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate invoice submission with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-122 | GST validation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate gst validation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-123 | GST HSN masters | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate gst hsn masters with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-124 | CGST SGST IGST cess | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate cgst sgst igst cess with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-125 | IRN QR | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate irn qr with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-126 | Three way matching | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate three way matching with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-127 | Duplicate invoices | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate duplicate invoices with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-128 | Credit debit notes | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate credit debit notes with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-129 | Due dates | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate due dates with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-130 | MSME compliance | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate msme compliance with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-131 | TDS TCS | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate tds tcs with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-132 | Advances | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate advances with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-133 | Outstanding | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate outstanding with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-134 | Payment integration | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate payment integration with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-135 | Accounting reconciliation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate accounting reconciliation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-136 | Retention | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate retention with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### J
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-137 | Versioned REST | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate versioned rest with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-138 | OpenAPI | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate openapi with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-139 | API credentials | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate api credentials with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-140 | Scopes | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate scopes with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-141 | Vendor API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-142 | Product masters API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate product masters api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-143 | Submission API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate submission api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-144 | Decision API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate decision api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-145 | Allocation API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate allocation api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-146 | PO API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate po api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-147 | Shipment GRN API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate shipment grn api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-148 | Invoice payment API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate invoice payment api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-149 | Reporting API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate reporting api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-150 | Webhooks | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate webhooks with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-151 | Bulk API | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate bulk api with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-152 | Incremental sync | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate incremental sync with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-153 | Idempotency | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate idempotency with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-154 | Rate limiting | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate rate limiting with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-155 | Usage monitoring | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate usage monitoring with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-156 | ERP reconciliation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate erp reconciliation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### K
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-157 | Executive dashboard | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate executive dashboard with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-158 | Purchase dashboard | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate purchase dashboard with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-159 | Vendor dashboard | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor dashboard with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-160 | Showroom dashboard | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate showroom dashboard with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-161 | Finance dashboard | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate finance dashboard with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-162 | Admin dashboard | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate admin dashboard with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-163 | Vendor performance | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor performance with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-164 | Category fabric | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate category fabric with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-165 | Colour design | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate colour design with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-166 | Showroom purchasing | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate showroom purchasing with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-167 | Spend | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate spend with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-168 | Approval ageing | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate approval ageing with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-169 | Open POs | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate open pos with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-170 | Delivery performance | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate delivery performance with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-171 | Quality returns | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate quality returns with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-172 | Outstanding ageing | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate outstanding ageing with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-173 | Compliance reports | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate compliance reports with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-174 | Filters | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate filters with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-175 | Excel CSV PDF | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate excel csv pdf with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-176 | Scheduled reports | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate scheduled reports with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-177 | Drilldown | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate drilldown with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+### L
+| ID | Requirement | Status | Dependency | Acceptance evidence required |
+|---|---|---|---|---|
+| SRM-178 | Install | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate install with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-179 | Preserving update | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate preserving update with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-180 | Clean install | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate clean install with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-181 | Migration safety | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate migration safety with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-182 | Backup restore | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate backup restore with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-183 | Encrypted offsite | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate encrypted offsite with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-184 | Recovery drill | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate recovery drill with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-185 | Health monitoring | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate health monitoring with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-186 | DB performance | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate db performance with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-187 | Capacity | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate capacity with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-188 | Vulnerability management | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vulnerability management with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-189 | Android iPhone | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate android iphone with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-190 | Accessibility | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate accessibility with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-191 | Load tests | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate load tests with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-192 | Documentation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate documentation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-193 | Release rollback | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate release rollback with authorized workflow, negative access tests where applicable, and recorded manual evidence |
