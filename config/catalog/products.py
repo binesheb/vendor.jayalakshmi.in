@@ -48,7 +48,7 @@ def history(request):
     profile = vendor(request)
     if not profile:
         return HttpResponseForbidden("Active vendor profile required.")
-    return render(request,"accounts/products.html",{"products":Product.objects.filter(vendor=profile).defer("photo").order_by("-created")})
+    return render(request,"accounts/products.html",{"products":Product.objects.filter(vendor=profile).defer("photo").prefetch_related("decision_set").order_by("-created")})
 
 @never_cache
 @require_http_methods(["GET","POST"])
