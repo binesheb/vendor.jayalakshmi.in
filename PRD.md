@@ -18,3 +18,10 @@ Status: baseline approved scope; detailed controls proposed.
 
 ## Release acceptance
 All approved functional requirements tested; security gates and install/update/restore smoke tests pass; no unresolved critical/high release blockers. Record evidence in roadmap.
+
+## Mobile-first vendor experience (approved direction, 2026-12-25)
+- FR-07: All vendor workflows must work on Android Chrome and iOS Safari without a desktop or native app. Design for 320–430 CSS px widths, no horizontal scrolling, accessible labels, visible focus and minimum 44 CSS px primary touch targets. Desktop purchasing views remain responsive.
+- FR-08: Support camera capture and gallery selection, preview, replace, upload progress, retry and clear validation errors. Preserve form fields on recoverable upload errors. Validate file content and size server-side, normalize orientation and remove EXIF metadata. Proposed image limit 10 MB; support JPEG/PNG/WebP and explicitly handle unsupported HEIC with guidance or conversion.
+- FR-09: Support private server-side drafts and duplicate product details for another colour, requiring a distinct photograph and colour confirmation. Never duplicate an existing submission silently. Prevent duplicate submission on retries. Numeric fields use appropriate mobile keyboards.
+- FR-10: Mobile vendor dashboard shows own submission status, decision history and alternative-photo requests. Provide persistent navigation and prominent add-product action. Do not expose other vendors' data.
+- Mobile acceptance: test complete login, draft, camera/gallery upload, retry on interrupted network, repeated colour submission and status review at 320, 360, 390 and 430 CSS px; verify on physical Android and iPhone before production release. No native app required. Offline submission and push notifications are optional future scope, not release promises.
