@@ -75,3 +75,6 @@ Owner approval received. Phases 02–10 source exists for account management, ma
 | VP-019 | High | Real install/update/clean-install/restore and physical mobile tests not yet evidenced | Disposable lifecycle and operator live acceptance, Android/iPhone | OPEN | Deployment failure |
 
 Verification evidence: GitHub source commits through cb6f9f8338aa017ce7e6541d43803a127939013a succeeded. Runtime CI result not yet established. Reviewer: assistant source inspection; owner unassigned. No live data modified. VP-012 remains planned, not implemented.
+
+### Phase 11 verification update
+2026-12-25: Foundation CI #142 (https://github.com/binesheb/vendor.jayalakshmi.in/actions/runs/51786207775) completed successfully on b56f0411ff453a255a2f26053d6f3e6da275eb83. VP-013 VERIFIED for that SHA. VP-016 dedicated throttle storage and VP-017 partial allocation constraints implemented in migrations 0007–0008; targeted abuse/concurrency and quantity consistency tests remain OPEN. VP-015, VP-018 and VP-019 remain OPEN. No production deployment or destructive operation performed.
