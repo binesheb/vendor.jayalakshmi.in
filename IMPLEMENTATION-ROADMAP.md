@@ -22,3 +22,6 @@ Operator reported successful Docker image build, network creation and healthy we
 
 ## Approved administrator milestone
 Initial account admin/admin, mandatory password change before dashboard access, Django password hashing, PostgreSQL persistence, logout and secure sessions. Bootstrap only on fresh database; updates must never reset passwords. Keep public access disabled until default credentials changed. Implement and test database-aware install, clean-install, update and recovery before release. VP-001 remains OPEN; authentication code not yet implemented.
+
+## Mobile-first release gate — 2026-12-25
+VP-011 | High | Mobile vendor implementation absent | Implement PRD FR-07–10, camera/gallery, drafts, retry, colour duplication and responsive navigation | Dependencies VP-001–003 | All PRD mobile acceptance tests and physical Android/iPhone checks pass | OPEN | Specification committed; implementation and verification pending; owner unassigned | Residual risk: failed submissions and mobile usability barriers.
