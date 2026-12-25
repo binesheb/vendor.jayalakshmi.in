@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-# Rebuild application containers without destroying persistent accounts or database.
-if [[ -f .env ]]; then
-  bash update.sh
-else
-  bash install.sh
-fi
+command -v python3 >/dev/null || { echo "Python 3 required" >&2; exit 1; }
+exec python3 scripts/clean-install.py

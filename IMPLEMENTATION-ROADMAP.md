@@ -53,3 +53,7 @@ Verification, 2026-12-25: Exact code commit 1356ed9c3ebf303829ca9f2e957462708855
 - Keep responsive existing theme; validate desktop and mobile usability, compare workflow against existing review queue; record exact code SHA and passing tests before marking VERIFIED.
 
 **Verification:** Approval recorded; no feature implementation/test/deployment to date. Residual risk: board visibility, stale prices/stock and misleading estimated cost; address with permission tests and clearly marked current data/estimates. 
+
+
+## VP-005 clean-install contract correction — 2026-12-25
+Owner clarified clean install is a genuinely fresh installation with no prior-application backup. The previous non-destructive delegate-to-update contract is superseded: validate project/path/config and dedicated local resources, require exact typed destructive confirmation, erase only the app's validated containers, data volume, project network and `.env`, then use the normal first-install setup. No application backup, no Git or existing backup deletion, no change to the preserving update/recovery contracts or shared Mailcow proxy protection. Acceptance: inert tests verify no-existing-state fresh setup, cancel, exact scope, no backup, failure and ambiguous/orphan state gates; verify against exact CI and require independently authorized disposable Compose qualification before marking VP-005 VERIFIED. Status FIXED—UNVERIFIED for clean-install source; production lifecycle remains OPEN. No live data erased.
