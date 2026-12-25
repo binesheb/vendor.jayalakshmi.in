@@ -14,13 +14,14 @@ previous=$(git rev-parse HEAD)
 git fetch origin main
 git merge-base --is-ancestor "$previous" origin/main || exit 1
 target=$(git rev-parse origin/main)
-[[ "$previous" != "$target" ]] || { echo "Already current."; exit 0; }
+
 read -r -p "Confirm maintenance window and external access blocked [BLOCKED]: " confirmation
 [[ "$confirmation" == BLOCKED ]] || exit 1
 backup=$(mktemp -d "${HOME}/vendor-portal-update.XXXXXXXX")
 cp -- .env "$backup/.env"
 printf '%s\n' "$previous" > "$backup/revision"
 trap 'echo "Update failed. Backup: $backup. Keep external access blocked; inspect logs. No automatic database rollback." >&2' ERR
+"${compose[@]}" up -d --wait --wait-timeout 120 db
 "${compose[@]}" stop web
 "${compose[@]}" exec -T db sh -ec 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$backup/database.dump"
 test -s "$backup/database.dump"
@@ -33,6 +34,19 @@ git merge --ff-only "$target"
 "${compose[@]}" run --rm --no-deps web python manage.py check
 "${compose[@]}" run --rm --no-deps web python manage.py migrate --noinput
 "${compose[@]}" run --rm --no-deps web python manage.py migrate --check
+# Bootstrap only if no accounts exist; never reset an existing account.
+needs_admin=$("${compose[@]}" run --rm --no-deps -T web python manage.py shell -c 'from django.contrib.auth import get_user_model; print("EXISTS" if get_user_model().objects.exists() else "EMPTY")' | tail -n 1)
+case "$needs_admin" in
+  EXISTS) echo "Existing accounts preserved." ;;
+  EMPTY)
+    read -r -s -p "Initial administrator password: " INITIAL_ADMIN_PASSWORD
+    printf '\n'
+    [[ -n "$INITIAL_ADMIN_PASSWORD" ]] || exit 1
+    export INITIAL_ADMIN_PASSWORD
+    "${compose[@]}" run --rm --no-deps -T -e INITIAL_ADMIN_PASSWORD web python -m config.bootstrap_admin
+    unset INITIAL_ADMIN_PASSWORD ;;
+  *) echo "Unable to determine account state." >&2; exit 1 ;;
+esac
 "${compose[@]}" up -d --wait --wait-timeout 120
 echo "Updated to $target. Backup: $backup"
 echo "Verify application functionality before restoring external access."
