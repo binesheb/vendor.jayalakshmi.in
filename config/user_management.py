@@ -46,6 +46,39 @@ def accounts(request):
         return redirect("login")
     if not request.user.is_superuser:
         return HttpResponseForbidden("Administrator access required.")
+    if request.method=="POST" and request.POST.get("operation") in ("profile","reset"):
+        from config.catalog.views import ProfileForm
+        with transaction.atomic():
+            target=get_object_or_404(get_user_model().objects.select_for_update(),pk=request.POST.get("user_id"),is_superuser=False,is_staff=False)
+            if request.POST["operation"]=="profile":
+                if not target.groups.filter(name="Vendor").exists() or target.groups.filter(name="Purchase").exists():
+                    return HttpResponseForbidden("Vendor access required.")
+                profile=VendorProfile.objects.filter(user=target).first()
+                data=request.POST.copy()
+                data["user"]=str(target.pk)
+                if target.is_active:
+                    data["active"]="on"
+                else:
+                    data.pop("active",None)
+                edit_form=ProfileForm(data,instance=profile)
+                if edit_form.is_valid():
+                    edit_form.save()
+                    AuditEvent.objects.create(actor=request.user,target=target,action="vendor_profile_updated")
+                    return redirect("manage_accounts")
+            else:
+                edit_form=ResetForm(request.POST)
+                if edit_form.is_valid():
+                    try:
+                        validate_password(edit_form.cleaned_data["password"],target)
+                    except forms.ValidationError as exc:
+                        edit_form.add_error("password",exc)
+                    else:
+                        target.set_password(edit_form.cleaned_data["password"])
+                        target.save(update_fields=["password"])
+                        target.groups.add(Group.objects.get_or_create(name="Password change required")[0])
+                        AuditEvent.objects.create(actor=request.user,target=target,action="password_reset")
+                        return redirect("manage_accounts")
+            return render(request,"accounts/manage.html",{"form":AccountForm(),"accounts":get_user_model().objects.filter(is_superuser=False).select_related("vendorprofile").prefetch_related("groups"),"edit_errors":edit_form.errors},status=400)
     form = AccountForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
