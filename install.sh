@@ -10,8 +10,6 @@ command -v python3 >/dev/null
 command -v flock >/dev/null
 command -v ss >/dev/null || { echo "ss required" >&2; exit 1; }
 [[ ! -e .env ]] || { echo "Existing .env found; refusing to overwrite." >&2; exit 1; }
-read -r -p "Confirm external reverse proxy access is blocked [BLOCKED]: " confirmation
-[[ "$confirmation" == BLOCKED ]] || exit 1
 read -r -p "Host port [3005]: " port
 port=${port:-3005}
 [[ "$port" =~ ^[0-9]{1,5}$ ]] && (( 10#$port >= 1 && 10#$port <= 65535 )) || { echo "Invalid port" >&2; exit 1; }
@@ -27,10 +25,11 @@ secret=$(openssl rand -hex 48)
 )
 unset secret
 trap 'echo "Installation failed. Configuration retained; inspect docker compose logs before retrying." >&2' ERR
+bash scripts/configure-mailcow-proxy.sh prepare
 bash scripts/migrate-database.sh
 bash scripts/initialize-admin.sh
 compose=(docker compose -f docker-compose.yml -f compose.database.yml)
 "${compose[@]}" config --quiet
 "${compose[@]}" up -d --wait --wait-timeout 120
-echo "Account portal listening on 127.0.0.1:$port"
-echo "Keep public access blocked until HTTPS and mandatory password replacement are verified."
+bash scripts/configure-mailcow-proxy.sh publish
+echo "Portal: https://vendor.jayalakshmi.in/"
