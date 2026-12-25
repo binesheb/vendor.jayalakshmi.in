@@ -6,15 +6,15 @@ from django.http.request import split_domain_port
 class NumericOrConfiguredHostMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
-        self.names = {name.strip().lower() for name in os.environ.get(
-            "DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,vendor.jayalakshmi.in"
-        ).split(",") if name.strip()}
+        self.names = {"localhost", "vendor.jayalakshmi.in"}
+        self.names.update(name.strip().strip("'\\"").lower().rstrip(".") for name in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if name.strip())
 
     def __call__(self, request):
-        domain, _ = split_domain_port(request.get_host())
+        domain, _ = split_domain_port(request.get_host().lower())
+        domain = domain.rstrip(".")
         if domain not in self.names:
             try:
-                ipaddress.IPv4Address(domain)
+                ipaddress.ip_address(domain.strip("[]"))
             except ValueError:
-                return HttpResponseBadRequest("Invalid host.")
+                return HttpResponseBadRequest("Invalid host. Use the configured domain or numeric server IP.")
         return self.get_response(request)
