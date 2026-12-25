@@ -8,10 +8,10 @@ from django.views.decorators.http import require_http_methods, require_safe
 from PIL import Image, ImageOps, UnidentifiedImageError
 from .models import Product, Master, VendorProfile, Allocation
 
+from config.vendor_access import active_vendor, owned_products
+
 def vendor(request):
-    if not request.user.is_authenticated or request.user.is_superuser or not request.user.groups.filter(name="Vendor").exists() or request.user.groups.filter(name="Purchase").exists():
-        return None
-    return VendorProfile.objects.filter(user=request.user,active=True).first()
+    return active_vendor(request.user)
 
 def vendor_denied(request):
     if request.user.is_authenticated and request.user.groups.filter(name="Vendor").exists() and not request.user.is_superuser and not request.user.groups.filter(name="Purchase").exists():
@@ -56,7 +56,7 @@ def history(request):
     if not profile:
         return vendor_denied(request)
     from django.db.models import Prefetch
-    return render(request,"accounts/products.html",{"products":Product.objects.filter(vendor=profile).defer("photo").select_related("alternative_to").prefetch_related("decision_set","alternatives",Prefetch("allocation_set",queryset=Allocation.objects.filter(confirmed=True),to_attr="confirmed_allocations")).order_by("-created")})
+    return render(request,"accounts/products.html",{"products":owned_products(profile).defer("photo").select_related("alternative_to").prefetch_related("decision_set",Prefetch("alternatives",queryset=owned_products(profile).defer("photo")),Prefetch("allocation_set",queryset=Allocation.objects.filter(confirmed=True),to_attr="confirmed_allocations")).order_by("-created")})
 
 @never_cache
 @require_http_methods(["GET","POST"])
@@ -66,8 +66,8 @@ def edit(request, pk=None, original=None):
     if not profile:
         return vendor_denied(request)
     with transaction.atomic():
-        parent = get_object_or_404(Product.objects.select_for_update().defer("photo"),pk=original,vendor=profile,status="alternative") if original else None
-        product = get_object_or_404(Product.objects.select_for_update(),pk=pk,vendor=profile,status="draft") if pk else Product(vendor=profile,alternative_to=parent)
+        parent = get_object_or_404(owned_products(profile).select_for_update().defer("photo"),pk=original,status="alternative") if original else None
+        product = get_object_or_404(owned_products(profile).select_for_update(),pk=pk,status="draft") if pk else Product(vendor=profile,alternative_to=parent)
         form = ProductForm(request.POST if request.method=="POST" else None,request.FILES if request.method=="POST" else None,instance=product)
         if request.method=="POST" and form.is_valid():
             product = form.save(commit=False)
@@ -89,5 +89,5 @@ def photo(request, pk):
     profile = vendor(request)
     if not profile:
         return vendor_denied(request)
-    product = get_object_or_404(Product,pk=pk,vendor=profile)
+    product = get_object_or_404(owned_products(profile),pk=pk)
     return HttpResponse(bytes(product.photo),content_type="image/jpeg")
