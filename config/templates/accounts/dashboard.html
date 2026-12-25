@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard | Jayalakshmi Vendor Portal</title>
 <meta name="theme-color" content="#681d32"><style>{% include "accounts/theme.css.html" %}</style></head><body><div class="wrap">
-<header><div class="brand"><div class="mark" aria-hidden="true">J</div><div><div class="eyebrow">JAYALAKSHMI SILKS</div><p class="brand-subtitle">Vendor Portal</p></div></div><div class="actions"><a class="action" href="{% url 'change_password' %}">Change password</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div></header>
+<header><div class="brand"><div class="mark" aria-hidden="true">J</div><div><div class="eyebrow">JAYALAKSHMI SILKS</div><p class="brand-subtitle">Vendor Portal</p></div></div><div class="actions"><a class="action" href="{% url 'change_password' %}">Change password</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div><a class="action" href="{% url 'notifications' %}">Notifications ({{ unread }})</a></header>
 <main><h1>Dashboard</h1><p>Welcome, {{ user.get_username }}.</p>
 {% if user.is_superuser %}
 <h2>Administration</h2><p>Operational modules are not yet available.</p>
