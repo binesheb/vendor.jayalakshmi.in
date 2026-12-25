@@ -104,7 +104,7 @@ Only SRM-001–008 documentation authorized. Remaining items require separate ap
 ### B
 | ID | Requirement | Status | Dependency | Acceptance evidence required |
 |---|---|---|---|---|
-| SRM-009 | Granular RBAC | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate granular rbac with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-009 | Granular RBAC | FIXED-UNVERIFIED | Approved specification; foundation and relevant security controls | Demonstrate granular rbac with authorized workflow, negative access tests where applicable, and recorded manual evidence |
 | SRM-010 | Showroom and department restrictions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate showroom and department restrictions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
 | SRM-011 | Vendor isolation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor isolation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
 | SRM-012 | MFA and passkeys | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate mfa and passkeys with authorized workflow, negative access tests where applicable, and recorded manual evidence |
@@ -350,3 +350,7 @@ Owner approved this documentation-only change. Reviewed exact main source `765cb
 | Legal applicability (SRM-003) | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) covers candidate obligations | Applicability/effective dates, responsible legal/finance review and acceptance evidence open. No certification claim. |
 
 SRM-001 document reconciliation completed at source-inspection scope; acceptance is documentation review and byte-verification of committed source, not a runtime test. Future implementation uses one approved item, manual test evidence, direct main, then next approval. Owner: unassigned for execution unless specified; reviewer: BNSH.ai, 2026-12-25. Remaining risks: access isolation, report accuracy, change safety, API and legal qualification.
+
+
+### SRM-009 implementation evidence
+Owner approved. Django groups and seven portal capabilities; migration 0011 preserves legacy Purchase permissions, Vendor boundary remains mandatory. Superadmin-only role management, grants/revocations audited. Tests config.test_rbac added at 48030e737aa83eebf5910d68fc4107333a3078dc. Manual execution and production migration pending. Existing account administration remains superadmin-only; entity/showroom scopes and future module roles pending. Login throttle typo record.expire_date corrected to record.expires. Residual risks: runtime migration, UI visibility and full regression not verified. No CI.
