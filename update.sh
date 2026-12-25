@@ -30,13 +30,13 @@ test -s "$backup/archive.list"
 (cd "$backup" && sha256sum .env revision database.dump archive.list > SHA256SUMS && sha256sum -c SHA256SUMS)
 git merge --ff-only "$target"
 # Keep public interfaces closed; allow an explicitly selected private LAN address.
-read -r -p "Private LAN IP for direct access (blank keeps current binding): " lan_ip
+read -r -p "Server IPv4 for direct access (blank keeps current binding): " lan_ip
 if [[ -n "$lan_ip" ]]; then
   python3 - "$lan_ip" <<'PY'
 import ipaddress, pathlib, subprocess, json, os, tempfile, sys
 ip = ipaddress.IPv4Address(sys.argv[1])
-if not any(ip in ipaddress.IPv4Network(n) for n in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16")):
-    raise SystemExit("Only private IPv4 addresses are permitted")
+if ip.is_unspecified or ip.is_multicast or ip.is_loopback:
+    raise SystemExit("Select an assigned unicast server IPv4 address")
 interfaces = json.loads(subprocess.check_output(["ip","-j","address","show"]))
 if not any(a.get("local") == str(ip) for i in interfaces for a in i.get("addr_info", [])):
     raise SystemExit("Address is not assigned to this server")
@@ -54,6 +54,7 @@ with os.fdopen(fd,"w") as out:
     out.write("\n".join(lines)+"\n")
 os.replace(name,p)
 PY
+  echo "Direct HTTP access is for connectivity checks only; use HTTPS for credentials."
   export BIND_ADDRESS="$lan_ip"
   unset DJANGO_ALLOWED_HOSTS
 fi
