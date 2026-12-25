@@ -39,6 +39,8 @@ def accounts(request):
                 data = form.cleaned_data
                 user = get_user_model().objects.create_user(username=data["username"], first_name=data["name"], password=data["password"])
                 user.groups.add(Group.objects.get_or_create(name=data["role"])[0], Group.objects.get_or_create(name="Password change required")[0])
+                from config.catalog.notifications import notify_admin
+                notify_admin("Account created: "+user.username)
             return redirect("manage_accounts")
         except IntegrityError:
             form.add_error("username","Username already exists.")
@@ -58,6 +60,8 @@ def toggle_account(request, user_id):
             # Invalidate existing sessions even if the account is later reactivated.
             user.set_unusable_password()
             user.save(update_fields=["password"])
+        from config.catalog.notifications import notify_admin
+        notify_admin(("Account enabled: " if user.is_active else "Account disabled: ")+user.username)
     return redirect("manage_accounts")
 
 class ResetForm(forms.Form):
@@ -81,5 +85,7 @@ def reset_account(request, user_id):
                 user.set_password(form.cleaned_data["password"])
                 user.save(update_fields=["password"])
                 user.groups.add(Group.objects.get_or_create(name="Password change required")[0])
+                from config.catalog.notifications import notify_admin
+                notify_admin("Password reset: "+user.username)
                 return redirect("manage_accounts")
     return render(request,"accounts/reset.html",{"form":form,"target":user})
