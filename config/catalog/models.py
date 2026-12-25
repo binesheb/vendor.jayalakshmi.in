@@ -78,3 +78,9 @@ class LoginThrottle(models.Model):
     key = models.CharField(max_length=64,primary_key=True)
     count = models.PositiveIntegerField(default=0)
     expires = models.DateTimeField(db_index=True)
+
+class AuditEvent(models.Model):
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="+")
+    target = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="+")
+    action = models.CharField(max_length=40)
+    created = models.DateTimeField(auto_now_add=True)
