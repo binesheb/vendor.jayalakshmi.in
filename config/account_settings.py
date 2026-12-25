@@ -1,5 +1,6 @@
 """Phase 1 settings; activated by deployment integration."""
 import os
+from pathlib import Path
 
 def account_settings():
     return {
@@ -39,10 +40,11 @@ def account_settings():
         "CSRF_COOKIE_SECURE": True,
         "SECURE_CONTENT_TYPE_NOSNIFF": True,
         "X_FRAME_OPTIONS": "DENY",
-        "LOGIN_URL": "/login/",
+        "LOGIN_URL": "login",
         "TEMPLATES": [{
             "BACKEND": "django.template.backends.django.DjangoTemplates",
             "APP_DIRS": True,
+            "DIRS": [Path(__file__).resolve().parent / "templates"],
             "OPTIONS": {"context_processors": [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
