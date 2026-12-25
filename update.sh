@@ -34,7 +34,7 @@ import pathlib, os, tempfile
 p = pathlib.Path(".env")
 lines = p.read_text().splitlines()
 lines = [l for l in lines if not l.startswith(("BIND_ADDRESS=", "DJANGO_ALLOWED_HOSTS="))]
-lines += ["BIND_ADDRESS=0.0.0.0", "DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,vendor.jayalakshmi.in"]
+lines += ["BIND_ADDRESS=0.0.0.0", "DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1,vendor.jayalakshmi.in,nms.jayalakshmi.in"]
 fd, name = tempfile.mkstemp(dir=".", prefix=".env.tmp.")
 with os.fdopen(fd,"w") as out:
     out.write("\n".join(lines)+"\n")
