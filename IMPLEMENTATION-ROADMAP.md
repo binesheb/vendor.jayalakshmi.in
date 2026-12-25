@@ -78,3 +78,6 @@ Verification evidence: GitHub source commits through cb6f9f8338aa017ce7e6541d438
 
 ### Phase 11 verification update
 2026-12-25: Foundation CI #142 (https://github.com/binesheb/vendor.jayalakshmi.in/actions/runs/51786207775) completed successfully on b56f0411ff453a255a2f26053d6f3e6da275eb83. VP-013 VERIFIED for that SHA. VP-016 dedicated throttle storage and VP-017 partial allocation constraints implemented in migrations 0007–0008; targeted abuse/concurrency and quantity consistency tests remain OPEN. VP-015, VP-018 and VP-019 remain OPEN. No production deployment or destructive operation performed.
+
+### Standard textile masters — 2026-12-25
+Approved and implemented: 40 fabrics, 50 designs, 96 colours; migration 0010 preserves existing names, codes and activation status. Search inputs and selected colour swatch added. CI #156 passed on c5f6b917b1af91235ab11c0ec322a11afd753880 (https://github.com/binesheb/vendor.jayalakshmi.in/actions/runs/51789296184). Production migration and mobile browser acceptance remain pending. Design remains single-select; special colour gradients not implemented.
