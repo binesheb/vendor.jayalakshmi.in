@@ -81,3 +81,6 @@ Verification evidence: GitHub source commits through cb6f9f8338aa017ce7e6541d438
 
 ### Standard textile masters — 2026-12-25
 Approved and implemented: 40 fabrics, 50 designs, 96 colours; migration 0010 preserves existing names, codes and activation status. Search inputs and selected colour swatch added. CI #156 passed on c5f6b917b1af91235ab11c0ec322a11afd753880 (https://github.com/binesheb/vendor.jayalakshmi.in/actions/runs/51789296184). Production migration and mobile browser acceptance remain pending. Design remains single-select; special colour gradients not implemented.
+
+### Unified vendor management
+Account and profile creation atomic, active by default; inline profile edit/reset, synchronized toggles, legacy profile routes redirect, product history links. Existing disabled records preserved until explicit administrator action. Source implementation through 27d71b8557e17a483919e39e207dd65efa2cfdba. Automatic Foundation CI removed by owner approval at 4a74d638d7222092d30cbd6152678f2ba0ef7cc1; retain manual tests. Runtime and mobile acceptance OPEN. Existing accounts without profiles require real business details from administrator.
