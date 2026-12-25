@@ -24,7 +24,7 @@ urlpatterns = [path("health/", health, name="health")]
 
 if "django.contrib.auth" in settings.INSTALLED_APPS:
     from config import account_views, user_management
-    from config.catalog import views as catalog_views
+    from config.catalog import views as catalog_views, products
 
     from django.shortcuts import redirect, render
     from django.contrib.auth import logout
@@ -62,6 +62,10 @@ if "django.contrib.auth" in settings.INSTALLED_APPS:
                          "vendor": "vendor_workspace"}[role])
 
     urlpatterns += [
+        path("products/", products.history, name="product_history"),
+        path("products/new/", products.edit, name="product_new"),
+        path("products/<uuid:pk>/edit/", products.edit, name="product_edit"),
+        path("products/<uuid:pk>/photo/", products.photo, name="product_photo"),
         path("", workspace("vendor"), name="vendor_workspace"),
         path("admin/accounts/<int:user_id>/toggle/", user_management.toggle_account, name="toggle_account"),
         path("admin/accounts/<int:user_id>/reset/", user_management.reset_account, name="reset_account"),
