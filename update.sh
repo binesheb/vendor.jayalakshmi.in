@@ -32,6 +32,17 @@ git merge --ff-only "$target"
 "${compose[@]}" config --quiet
 "${compose[@]}" build web
 "${compose[@]}" run --rm --no-deps web python manage.py check
+# Existing PostgreSQL volumes retain their original role password.
+# Check TCP authentication using the configured database credentials.
+if ! "${compose[@]}" exec -T db sh -ec 'PGPASSWORD="$POSTGRES_PASSWORD" psql -X -w -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT 1"' >/dev/null; then
+  echo "Database authentication failed; reconciling configured role after backup."
+  "${compose[@]}" exec -T db sh -ec 'psql -X -w -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' <<'SQL'
+\getenv role POSTGRES_USER
+\getenv password POSTGRES_PASSWORD
+ALTER ROLE :"role" PASSWORD :'password';
+SQL
+  "${compose[@]}" exec -T db sh -ec 'PGPASSWORD="$POSTGRES_PASSWORD" psql -X -w -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "SELECT 1"' >/dev/null
+fi
 "${compose[@]}" run --rm --no-deps web python manage.py migrate --noinput
 "${compose[@]}" run --rm --no-deps web python manage.py migrate --check
 # Bootstrap only if no accounts exist; never reset an existing account.
