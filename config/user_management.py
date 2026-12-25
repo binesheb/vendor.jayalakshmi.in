@@ -86,6 +86,9 @@ def accounts(request):
                 data = form.cleaned_data
                 user = get_user_model().objects.create_user(username=data["username"], first_name=data["name"], password=data["password"])
                 user.groups.add(Group.objects.get_or_create(name=data["role"])[0], Group.objects.get_or_create(name="Password change required")[0])
+                if data["role"]=="Purchase":
+                    from config.catalog.models import OrganizationalScope
+                    OrganizationalScope.objects.create(user=user,unrestricted=True)
                 if data["role"]=="Vendor":
                     VendorProfile.objects.create(user=user,business_name=data["business_name"],contact_person=data["name"],phone=data["phone"],email=data["email"],address=data["address"],gstin=data["gstin"].upper(),mode=data["mode"] or "both",active=True)
                 from config.catalog.notifications import notify_admin
