@@ -53,3 +53,13 @@ class Decision(models.Model):
     decision = models.CharField(max_length=20,choices=CHOICES)
     remarks = models.TextField(max_length=2000)
     created = models.DateTimeField(auto_now_add=True)
+
+class Allocation(models.Model):
+    product = models.ForeignKey(Product,on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    mode = models.CharField(max_length=20,choices=[("central","Centralised"),("direct","Direct showroom")])
+    quantities = models.JSONField(default=dict)
+    total = models.PositiveIntegerField()
+    value = models.DecimalField(max_digits=24,decimal_places=2)
+    confirmed = models.BooleanField(default=False)
+    created = models.DateTimeField(auto_now_add=True)
