@@ -33,6 +33,7 @@ from django.core.validators import MinValueValidator
 class Product(models.Model):
     id = models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
     vendor = models.ForeignKey(VendorProfile,on_delete=models.PROTECT)
+    alternative_to = models.ForeignKey('self',null=True,blank=True,on_delete=models.PROTECT,related_name='alternatives')
     category = models.ForeignKey(Master,on_delete=models.PROTECT,related_name="+")
     fabric = models.ForeignKey(Master,on_delete=models.PROTECT,related_name="+")
     design = models.ForeignKey(Master,on_delete=models.PROTECT,related_name="+")
