@@ -32,3 +32,24 @@ VP-011 | High | Mobile vendor implementation absent | Implement PRD FR-07–10, 
 VP-005 deployment audit: install/update now check curl/OpenSSL/Python prerequisites before side effects; DEPLOYMENT.md now reflects non-destructive clean-install.sh and actual implementation. Status OPEN: exercise fresh install, preserving update, health and off-host restore in isolation; Mailcow and database password reconciliation still need operator qualification.
 
 Verification, 2026-12-25: Exact code commit 1356ed9c3ebf303829ca9f2e9574627088559ce5: all seven shell files passed bash -n. Foundation CI #60 (https://github.com/binesheb/vendor.jayalakshmi.in/actions/runs/51782267692) failed before its shell check on Django contenttypes settings and health SimpleTestCase database access; the identical errors already occurred on baseline #56. No app/theme changes; VP-005 remains OPEN for full acceptance.
+
+## Approved feature — VP-012: Visual Buying Board
+
+**Decision:** APPROVED by Binesh, 2026-12-25 (feature proposal FP-001). Roadmap approval only; implementation and deployment are not yet authorized. **Priority:** Medium, product enhancement after the catalog and purchasing permission foundation. **Status:** PLANNED. Owner: unassigned. Effort: moderate.
+
+**Where and who:** Purchase dashboard; authorised purchasing staff/managers only. Add a private named shortlist for comparing submitted products across vendors before approval or allocation. The existing review queue currently filters by status/vendor/category and reviews products individually; the board complements rather than replaces it.
+
+**How:** Add submitted product cards from the review queue to a named board, remove/reorder selections, compare photos, fabric, colour, price, available quantity and lead time, and display an estimated buying value and category/colour mix. Clearly label any estimate as non-binding. Preserve the current approved UI style and each product's distinct colour/photo identity. Board actions must never automatically approve, reject, reserve stock, allocate quantities, place an order or alter existing product/decision state.
+
+**Why / comparable evidence:** [JOOR Visual Assortment](https://www.joor.com/visual-assortment-planning) and [NuORDER Assortments](https://www.nuorder.com/assortments/) demonstrate visual buying and assortment comparison features. An internal board can reduce repetitive product review and help purchasers spot overlapping styles or gaps before making decisions. Expected impact: faster comparison and improved range planning; no savings or performance improvements claimed without measurement.
+
+**Dependencies:** VP-001, VP-002, VP-003 (verified vendor/purchasing access, catalog, and decision workflow); approved PRD extension, authorization and board-access rules, data model/migration, and tests at implementation stage. No changes to procurement approval or stock/PO logic in this milestone.
+
+**Acceptance criteria:**
+- Authorised purchasing staff can create, rename, edit, reorder and remove a board's selected submitted products; products remain unique on a board and retain current catalogue data.
+- Board shows photo, vendor, fabric, colour, price, quantity, lead time, category/colour mix, and accurate estimated INR totals (explicit basis for quantity and cost); handle unavailable/changed products without silently using stale values.
+- Vendor/unauthorised accounts cannot access board pages, mutations or underlying private photos; use server-side authorization, CSRF, private image access and negative authorization tests.
+- Creating/editing boards causes no status, stock, allocation, PO or decision-history change; test these invariants and concurrent edits.
+- Keep responsive existing theme; validate desktop and mobile usability, compare workflow against existing review queue; record exact code SHA and passing tests before marking VERIFIED.
+
+**Verification:** Approval recorded; no feature implementation/test/deployment to date. Residual risk: board visibility, stale prices/stock and misleading estimated cost; address with permission tests and clearly marked current data/estimates. 
