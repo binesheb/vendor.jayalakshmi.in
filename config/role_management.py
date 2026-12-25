@@ -9,7 +9,7 @@ from django.views.decorators.cache import never_cache
 from config.rbac import CAPABILITIES
 from config.catalog.models import AuditEvent
 class RoleForm(forms.Form):
-    name=forms.CharField(max_length=150)
+    name=forms.CharField(max_length=142)
     permissions=forms.ModelMultipleChoiceField(queryset=Permission.objects.none(),required=False,widget=forms.CheckboxSelectMultiple)
     def __init__(self,*args,**kwargs):
         super().__init__(*args,**kwargs)
@@ -41,7 +41,7 @@ def roles(request):
                 AuditEvent.objects.create(actor=request.user,target=target,action="role_assignment_changed")
                 return redirect("manage_roles")
             if form.is_valid():
-                group,_=Group.objects.get_or_create(name="Portal: "+form.cleaned_data["name"][:142])
+                group,_=Group.objects.get_or_create(name="Portal: "+form.cleaned_data["name"])
                 group.permissions.set(form.cleaned_data["permissions"])
                 AuditEvent.objects.create(actor=request.user,target=request.user,action="role_permissions_changed")
                 return redirect("manage_roles")
