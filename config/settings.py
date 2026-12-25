@@ -4,7 +4,7 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")
 if not SECRET_KEY:
     raise RuntimeError("DJANGO_SECRET_KEY is required")
 DEBUG = False
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,vendor.jayalakshmi.in").split(",")
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1,vendor.jayalakshmi.in,nms.jayalakshmi.in").split(",")
 # Direct IP access is supported without storing a changing public IP.
 # Validate numeric Host headers in middleware before application processing.
 ALLOWED_HOSTS = ["*"]
