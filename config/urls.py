@@ -23,7 +23,7 @@ def health(request):
 urlpatterns = [path("health/", health, name="health")]
 
 if "django.contrib.auth" in settings.INSTALLED_APPS:
-    from config import account_views
+    from config import account_views, user_management
 
     from django.shortcuts import redirect, render
     from django.contrib.auth import logout
@@ -62,6 +62,7 @@ if "django.contrib.auth" in settings.INSTALLED_APPS:
 
     urlpatterns += [
         path("", workspace("vendor"), name="vendor_workspace"),
+        path("admin/accounts/", user_management.accounts, name="manage_accounts"),
         path("admin", workspace("admin"), name="admin_workspace"),
         path("admin/", workspace("admin")),
         path("purchase", workspace("purchase"), name="purchase_workspace"),
