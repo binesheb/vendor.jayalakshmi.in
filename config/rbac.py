@@ -9,6 +9,7 @@ def permitted(user, capability):
         return True
     if user.groups.filter(name="Vendor").exists():
         return False
-    return user.has_perm("catalog.portal_"+capability)
+    from config.org_scope import global_access
+    return global_access(user) and user.has_perm("catalog.portal_"+capability)
 def internal(user):
     return any(permitted(user,c) for c in CAPABILITIES)
