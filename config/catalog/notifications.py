@@ -22,9 +22,10 @@ def notify_admin(message):
 def inbox(request):
     if not request.user.is_authenticated:
         return redirect("login")
+    from .review import allowed
     from django.core.paginator import Paginator
     records=Notification.objects.filter(recipient=request.user).order_by("-pk")
-    return render(request,"accounts/notifications.html",{"records":Paginator(records,30).get_page(request.GET.get("page")),"unread":records.filter(read=False).count()})
+    return render(request,"accounts/notifications.html",{"records":Paginator(records,30).get_page(request.GET.get("page")),"unread":records.filter(read=False).count(),"can_review":allowed(request.user)})
 
 @never_cache
 @require_POST
