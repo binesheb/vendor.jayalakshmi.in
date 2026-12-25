@@ -13,5 +13,5 @@
 <article class="module"><h3>Users and permissions</h3><p>Create vendor and purchase team accounts.</p><a class="action" href="{% url 'manage_accounts' %}">Manage accounts</a></article>
 <article class="module"><h3>Reports</h3><p>Review purchasing and submission activity.</p><span class="status">Pending implementation</span></article>
 </section>
-{% else %}<p>Your operational workspace is not yet available.</p>{% endif %}
+{% else %}<section class="module"><h2>Product submissions</h2><p>Vendor accounts can submit and track products.</p><a class="action" href="{% url 'product_new' %}">New product</a> <a class="action" href="{% url 'product_history' %}">My products</a></section>{% endif %}
 </main><footer class="footer-note">Jayalakshmi Silks · Vendor Portal</footer></div></body></html>
