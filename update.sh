@@ -30,6 +30,7 @@ test -s "$backup/archive.list"
 git merge --ff-only "$target"
 # Preserve operator-managed binding and proxy settings across updates.
 unset BIND_ADDRESS DJANGO_ALLOWED_HOSTS PORTAL_TRUST_PROXY
+bash scripts/configure-mailcow-proxy.sh prepare
 "${compose[@]}" config --quiet
 "${compose[@]}" build web
 "${compose[@]}" run --rm --no-deps web python manage.py check
@@ -63,5 +64,6 @@ case "$needs_admin" in
   *) echo "Unable to determine account state." >&2; exit 1 ;;
 esac
 "${compose[@]}" up -d --wait --wait-timeout 120
+bash scripts/configure-mailcow-proxy.sh publish
 echo "Updated to $target. Backup: $backup"
 echo "Verify application functionality before restoring external access."
