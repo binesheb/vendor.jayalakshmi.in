@@ -18,6 +18,7 @@ services:
       - no-new-privileges:true
   web:
     environment:
+      PORTAL_ENABLE_ACCOUNTS: "1"
       POSTGRES_HOST: db
       POSTGRES_DB: ${POSTGRES_DB:-vendor_portal}
       POSTGRES_USER: ${POSTGRES_USER:-vendor_portal}
