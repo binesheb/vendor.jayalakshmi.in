@@ -4,14 +4,14 @@
 <header><div class="brand"><div class="mark" aria-hidden="true">J</div><div><div class="eyebrow">JAYALAKSHMI SILKS</div><p class="brand-subtitle">Vendor Portal</p></div></div><div class="actions"><a class="action" href="{% url 'change_password' %}">Change password</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit">Sign out</button></form></div><a class="action" href="{% url 'notifications' %}">Notifications ({{ unread }})</a></header>
 <main><h1>Dashboard</h1><p>Welcome, {{ user.get_username }}.</p>
 {% if user.is_superuser %}
-<h2>Administration</h2><p>Operational modules are not yet available.</p>
+<h2>Administration</h2>
 <section class="modules" aria-label="Administration modules"><article class="module"><h3>Master data</h3><p>Categories, fabrics, designs, colours, showrooms and vendor profiles.</p><a class="action" href="{% url 'catalog_manage' 'master' %}">Manage master data</a></article>
 <article class="module"><h3>Vendors</h3><p>Manage vendor accounts and access.</p><a class="action" href="{% url 'manage_accounts' %}">Manage vendors</a></article>
 <article class="module"><h3>Product submissions</h3><p>Review submitted products and photos.</p><span class="status">Pending implementation</span></article>
 <article class="module"><h3>Purchase approvals</h3><p>Approve, reject, hold or request alternatives.</p><a class="action" href="{% url 'review_queue' %}">Review products</a></article>
 <article class="module"><h3>Showroom allocations</h3><p>Allocate approved quantities to showrooms.</p><span class="status">Pending implementation</span></article>
 <article class="module"><h3>Users and permissions</h3><p>Create vendor and purchase team accounts.</p><a class="action" href="{% url 'manage_accounts' %}">Manage accounts</a></article>
-<article class="module"><h3>Reports</h3><p>Review purchasing and submission activity.</p><span class="status">Pending implementation</span></article>
+<article class="module"><h3>Reports</h3><p>Review purchasing and submission activity.</p><a class="action" href="{% url 'reports' %}">Reports</a> <a class="action" href="{% url 'admin_activity' %}">Administrative activity</a></article>
 </section>
-{% elif request.path == "/purchase" or request.path == "/purchase/" %}<section class="module"><h2>Purchase review</h2><a class="action" href="{% url 'review_queue' %}">Review products</a></section>{% else %}<section class="module"><h2>Product submissions</h2><p>Vendor accounts can submit and track products.</p><a class="action" href="{% url 'product_new' %}">New product</a> <a class="action" href="{% url 'product_history' %}">My products</a></section>{% endif %}
+{% elif request.path == "/purchase" or request.path == "/purchase/" %}<section class="module"><h2>Purchase review</h2><a class="action" href="{% url 'reports' %}">Reports</a><a class="action" href="{% url 'review_queue' %}">Review products</a></section>{% else %}<section class="module"><h2>Product submissions</h2><p>Vendor accounts can submit and track products.</p><a class="action" href="{% url 'product_new' %}">New product</a> <a class="action" href="{% url 'product_history' %}">My products</a></section>{% endif %}
 </main><footer class="footer-note">Jayalakshmi Silks · Vendor Portal</footer></div></body></html>
