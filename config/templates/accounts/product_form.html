@@ -1,1 +1,25 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Product submission</title><style>{% include "accounts/theme.css.html" %}select{width:100%;min-height:48px;padding:10px;border:1px solid #ddd5d8;border-radius:8px;background:white;font:inherit}.wrap{max-width:640px}img{max-width:100%;max-height:240px}</style></head><body><div class="wrap"><header><h1>Product submission</h1><a class="action" href="{% url 'product_history' %}">My products</a></header><section class="module"><p>One product per colour. Upload a JPEG, PNG or WebP photograph from your camera or gallery.</p>{% if product.created %}<img src="{% url 'product_photo' product.pk %}" alt="Current photo">{% endif %}{% if parent %}<h2>Alternative to {{ parent.pk }}</h2><img src="{% url 'product_photo' parent.pk %}" alt="Original product">{% for d in parent.decision_set.all %}{% if d.decision == 'alternative' %}<p>{{ d.remarks }}</p>{% endif %}{% endfor %}{% endif %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<div class="actions"><button class="secondary" name="action" value="draft">Save draft</button><button name="action" value="submit">Submit product</button></div></form></section></div></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Product submission</title><style>{% include "accounts/theme.css.html" %}select{width:100%;min-height:48px;padding:10px;border:1px solid #ddd5d8;border-radius:8px;background:white;font:inherit}.wrap{max-width:640px}img{max-width:100%;max-height:240px}</style></head><body><div class="wrap"><header><h1>Product submission</h1><a class="action" href="{% url 'product_history' %}">My products</a></header><section class="module"><p>One product per colour. Upload a JPEG, PNG or WebP photograph from your camera or gallery.</p>{% if product.created %}<img src="{% url 'product_photo' product.pk %}" alt="Current photo">{% endif %}{% if parent %}<h2>Alternative to {{ parent.pk }}</h2><img src="{% url 'product_photo' parent.pk %}" alt="Original product">{% for d in parent.decision_set.all %}{% if d.decision == 'alternative' %}<p>{{ d.remarks }}</p>{% endif %}{% endfor %}{% endif %}<form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.as_p }}<div class="actions"><button class="secondary" name="action" value="draft">Save draft</button><button name="action" value="submit">Submit product</button></div></form></section></div>{{ colour_swatches|json_script:"colour-swatches" }}<script>
+(function(){
+  const colours = JSON.parse(document.getElementById("colour-swatches").textContent);
+  for (const field of ["fabric","design","colour"]) {
+    const select=document.getElementById("id_"+field);
+    if(!select) continue;
+    const options=Array.from(select.options);
+    const search=document.createElement("input");
+    search.type="search"; search.placeholder="Search "+field; search.setAttribute("aria-label","Search "+field);
+    select.before(search);
+    search.addEventListener("input",()=>{
+      const query=search.value.trim().toLowerCase();
+      for(const option of options) option.hidden=!!option.value && !option.selected && !option.text.toLowerCase().includes(query);
+    });
+    if(field==="colour"){
+      const swatch=document.createElement("span");
+      swatch.style.cssText="display:inline-block;width:36px;height:36px;border:1px solid #aaa;border-radius:6px;vertical-align:middle;margin:8px";
+      swatch.setAttribute("aria-hidden","true");
+      select.after(swatch);
+      const refresh=()=>{const code=colours[select.value]||"";swatch.style.background=/^#[0-9a-f]{6}$/i.test(code)?code:"transparent";swatch.title=select.options[select.selectedIndex]?.text||"";};
+      select.addEventListener("change",refresh);refresh();
+    }
+  }
+})();
+</script></body></html>
