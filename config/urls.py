@@ -24,7 +24,7 @@ urlpatterns = [path("health/", health, name="health")]
 
 if "django.contrib.auth" in settings.INSTALLED_APPS:
     from config import account_views, user_management
-    from config.catalog import views as catalog_views, products, review, allocation
+    from config.catalog import views as catalog_views, products, review, allocation, notifications
 
     from django.shortcuts import redirect, render
     from django.contrib.auth import logout
@@ -66,6 +66,8 @@ if "django.contrib.auth" in settings.INSTALLED_APPS:
         path("purchase/review/", review.queue, name="review_queue"),
         path("purchase/review/<uuid:pk>/", review.detail, name="review_detail"),
         path("purchase/review/<uuid:pk>/photo/", review.photo, name="review_photo"),
+        path("notifications/", notifications.inbox, name="notifications"),
+        path("notifications/read/", notifications.mark_read, name="notifications_read"),
         path("products/", products.history, name="product_history"),
         path("products/<uuid:original>/alternative/", products.edit, name="product_alternative"),
         path("products/new/", products.edit, name="product_new"),
