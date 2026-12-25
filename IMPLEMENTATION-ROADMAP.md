@@ -59,3 +59,19 @@ Verification, 2026-12-25: Exact code commit 1356ed9c3ebf303829ca9f2e957462708855
 Owner clarified clean install is a genuinely fresh installation with no prior-application backup. The previous non-destructive delegate-to-update contract is superseded: validate project/path/config and dedicated local resources, require exact typed destructive confirmation, erase only the app's validated containers, data volume, project network and `.env`, then use the normal first-install setup. No application backup, no Git or existing backup deletion, no change to the preserving update/recovery contracts or shared Mailcow proxy protection. Acceptance: inert tests verify no-existing-state fresh setup, cancel, exact scope, no backup, failure and ambiguous/orphan state gates; verify against exact CI and require independently authorized disposable Compose qualification before marking VP-005 VERIFIED. Status FIXED—UNVERIFIED for clean-install source; production lifecycle remains OPEN. No live data erased.
 
 Verification update (2026-12-25): exact code commit `2482bbb01d310ce4d65088a16b41dbb8e2d83800`, [Foundation CI #123](https://github.com/binesheb/vendor.jayalakshmi.in/actions/runs/51784996016), Bash syntax plus all six inert clean-install tests passed (0.009s); subsequent Django test step failed with the existing contenttypes/health-test errors. No real Docker operations were executed. Clean-install guard behavior is verified within mocked scope; VP-005 remains OPEN for isolated Compose and production qualification. Use the actual current main at subsequent implementation; normal update, recovery and prior backups remain intact. Reviewer: automated maintenance.
+
+## Phase 11 production readiness — 2026-12-25
+
+Owner approval received. Phases 02–10 source exists for account management, masters, products, review, alternatives, allocations, notifications and reports. Earlier OPEN entries describing absent source are historical; implementation is present but runtime acceptance remains OPEN. No production release authorized by this entry.
+
+| ID | Severity | Evidence and remediation | Acceptance / dependencies | Status | Residual risk |
+|---|---|---|---|---|---|
+| VP-013 | High | CI previously ran stateless settings; now enables accounts with disposable PostgreSQL and migration checks | Green exact main SHA, all tests and image build | FIXED-UNVERIFIED | CI regression |
+| VP-014 | High | Notification role link and allocation action validation corrected; negative authorization tests added | Passing regression tests, concurrency and ownership tests | FIXED-UNVERIFIED | Unauthorized access |
+| VP-015 | High | Administrative history is notification-based, lacks durable actor and tamper resistance | Append-only audit events, independent integrity verification | OPEN | Audit alteration |
+| VP-016 | High | Login throttling uses session storage; replace with dedicated bounded throttle storage | PostgreSQL concurrent and abuse tests | OPEN | Account denial of service |
+| VP-017 | High | Allocation confirmed uniqueness and quantity invariants need database constraints | Migration and concurrent transaction tests | OPEN | Duplicate allocations |
+| VP-018 | Medium | Reports use creation rather than submission timestamp, tables rather than charts | Explicit submission timestamp, accurate cohort tests, responsive charts | OPEN | Misleading metrics |
+| VP-019 | High | Real install/update/clean-install/restore and physical mobile tests not yet evidenced | Disposable lifecycle and operator live acceptance, Android/iPhone | OPEN | Deployment failure |
+
+Verification evidence: GitHub source commits through cb6f9f8338aa017ce7e6541d43803a127939013a succeeded. Runtime CI result not yet established. Reviewer: assistant source inspection; owner unassigned. No live data modified. VP-012 remains planned, not implemented.
