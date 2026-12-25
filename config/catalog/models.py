@@ -41,5 +41,14 @@ class Product(models.Model):
     quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
     price = models.DecimalField(max_digits=12,decimal_places=2,validators=[MinValueValidator(Decimal("0.01"))])
     lead_days = models.PositiveIntegerField()
-    status = models.CharField(max_length=20,choices=[("draft","Draft"),("submitted","Submitted")],default="draft")
+    status = models.CharField(max_length=20,choices=[("draft","Draft"),("submitted","Submitted"),("approved","Approved"),("rejected","Rejected"),("hold","On hold"),("alternative","Alternative requested")],default="draft")
+    created = models.DateTimeField(auto_now_add=True)
+
+class Decision(models.Model):
+    CHOICES = [("approved","Approve"),("rejected","Reject"),("hold","Hold"),("alternative","Request alternative")]
+    product = models.ForeignKey(Product,on_delete=models.PROTECT)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT)
+    previous = models.CharField(max_length=20)
+    decision = models.CharField(max_length=20,choices=CHOICES)
+    remarks = models.TextField(max_length=2000)
     created = models.DateTimeField(auto_now_add=True)
