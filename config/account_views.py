@@ -68,7 +68,8 @@ def dashboard(request):
     # Initial bootstrap accounts must change their password before dashboard access.
     if request.user.groups.filter(name="Password change required").exists():
         return redirect("change_password")
-    return render(request, "accounts/dashboard.html")
+    from config.catalog.models import Notification
+    return render(request, "accounts/dashboard.html", {"unread":Notification.objects.filter(recipient=request.user,read=False).count()})
 
 @require_POST
 @login_required
