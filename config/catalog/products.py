@@ -22,7 +22,7 @@ class ProductForm(forms.ModelForm):
         super().__init__(*args,**kwargs)
         for kind in ("category","fabric","design","colour"):
             self.fields[kind].queryset = Master.objects.filter(kind=kind,active=True)
-        if self.instance.pk:
+        if not self.instance._state.adding:
             self.fields["photo"].required = False
     def clean_photo(self):
         file = self.cleaned_data.get("photo")
@@ -48,26 +48,29 @@ def history(request):
     profile = vendor(request)
     if not profile:
         return HttpResponseForbidden("Active vendor profile required.")
-    return render(request,"accounts/products.html",{"products":Product.objects.filter(vendor=profile).defer("photo").prefetch_related("decision_set").order_by("-created")})
+    return render(request,"accounts/products.html",{"products":Product.objects.filter(vendor=profile).defer("photo").select_related("alternative_to").prefetch_related("decision_set","alternatives").order_by("-created")})
 
 @never_cache
 @require_http_methods(["GET","POST"])
-def edit(request, pk=None):
+def edit(request, pk=None, original=None):
     from django.db import transaction
     profile = vendor(request)
     if not profile:
         return HttpResponseForbidden("Active vendor profile required.")
     with transaction.atomic():
-        product = get_object_or_404(Product.objects.select_for_update(),pk=pk,vendor=profile,status="draft") if pk else Product(vendor=profile)
+        parent = get_object_or_404(Product.objects.select_for_update().defer("photo"),pk=original,vendor=profile,status="alternative") if original else None
+        product = get_object_or_404(Product.objects.select_for_update(),pk=pk,vendor=profile,status="draft") if pk else Product(vendor=profile,alternative_to=parent)
         form = ProductForm(request.POST if request.method=="POST" else None,request.FILES if request.method=="POST" else None,instance=product)
         if request.method=="POST" and form.is_valid():
             product = form.save(commit=False)
             if form.cleaned_data["photo"]:
                 product.photo = form.cleaned_data["photo"]
+            if product.alternative_to_id and not Product.objects.filter(pk=product.alternative_to_id,vendor=profile,status="alternative").exists():
+                return HttpResponseForbidden("Alternative request is no longer open.")
             product.status = "submitted" if request.POST.get("action")=="submit" else "draft"
             product.save()
             return redirect("product_history")
-    return render(request,"accounts/product_form.html",{"form":form,"product":product})
+    return render(request,"accounts/product_form.html",{"form":form,"product":product,"parent":parent or product.alternative_to})
 
 @never_cache
 @require_safe
