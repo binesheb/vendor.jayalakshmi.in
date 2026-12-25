@@ -6,8 +6,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe, require_http_methods
 from .models import Product, Decision, Master, VendorProfile
 
+from config.rbac import permitted
+
 def allowed(user):
-    return user.is_authenticated and (user.is_superuser or (user.groups.filter(name="Purchase").exists() and not user.groups.filter(name="Vendor").exists()))
+    return permitted(user,"review_read")
 
 class DecisionForm(forms.Form):
     decision = forms.ChoiceField(choices=Decision.CHOICES)
@@ -33,7 +35,7 @@ def queue(request):
 @never_cache
 @require_http_methods(["GET","POST"])
 def detail(request,pk):
-    if not allowed(request.user):
+    if not allowed(request.user) or (request.method=="POST" and not permitted(request.user,"review_decide")):
         return HttpResponseForbidden("Purchase access required.")
     with transaction.atomic():
         product = get_object_or_404(Product.objects.select_for_update().defer("photo"),pk=pk)
