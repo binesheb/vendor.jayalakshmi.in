@@ -23,7 +23,7 @@ def health(request):
 urlpatterns = [path("health/", health, name="health")]
 
 if "django.contrib.auth" in settings.INSTALLED_APPS:
-    from config import account_views, user_management, role_management
+    from config import account_views, user_management, role_management, scope_management
     from config.rbac import internal
     from config.catalog import views as catalog_views, products, review, allocation, notifications, reports
 
@@ -81,6 +81,7 @@ if "django.contrib.auth" in settings.INSTALLED_APPS:
         path("admin/accounts/<int:user_id>/reset/", user_management.reset_account, name="reset_account"),
         path("admin/catalog/<str:section>/", catalog_views.manage, name="catalog_manage"),
         path("admin/catalog/<str:section>/<int:pk>/", catalog_views.manage, name="catalog_edit"),
+        path("admin/scopes/", scope_management.scopes, name="manage_scopes"),
         path("admin/roles/", role_management.roles, name="manage_roles"),
         path("admin/accounts/", user_management.accounts, name="manage_accounts"),
         path("admin", workspace("admin"), name="admin_workspace"),
