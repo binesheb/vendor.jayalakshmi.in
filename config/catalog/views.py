@@ -7,6 +7,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from .models import Master, VendorProfile
+from config.rbac import permitted
 
 class MasterForm(forms.ModelForm):
     class Meta:
@@ -41,7 +42,7 @@ class ProfileForm(forms.ModelForm):
 @never_cache
 @require_http_methods(["GET","POST"])
 def manage(request, section="master", pk=None):
-    if not request.user.is_authenticated or not request.user.is_superuser:
+    if not permitted(request.user,"masters_manage"):
         return HttpResponseForbidden("Administrator access required.")
     if section == "vendors":
         return redirect("manage_accounts")
