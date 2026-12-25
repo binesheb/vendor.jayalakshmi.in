@@ -2,7 +2,34 @@ from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
 from django.shortcuts import render, redirect
-from django.db import transaction
+from django.db import transaction, connection
+from django.contrib.sessions.models import Session
+from django.utils import timezone
+from django.utils.crypto import salted_hmac
+from datetime import timedelta
+from django.http import HttpResponse
+
+def reserve_login_attempt(request):
+    """Fixed 15-minute account window; serialize reservations across workers."""
+    username = request.POST.get("username", "").strip().casefold()
+    key = salted_hmac("portal-login-throttle", username, algorithm="sha256").hexdigest()[:32]
+    lock_id = int(key[:16], 16) - (1 << 63)
+    now = timezone.now()
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [lock_id])
+        record = Session.objects.filter(session_key=key).first()
+        count = 0
+        if record and record.expire_date > now:
+            count = int(record.session_data)
+        if count >= 10:
+            return False
+        Session.objects.update_or_create(session_key=key, defaults={
+            "session_data": str(count + 1),
+            "expire_date": record.expire_date if count else now + timedelta(minutes=15),
+        })
+    return True
+
 from django.views.decorators.http import require_POST, require_http_methods
 from django.views.decorators.cache import never_cache
 
@@ -11,6 +38,10 @@ from django.views.decorators.cache import never_cache
 def sign_in(request):
     if request.user.is_authenticated:
         return redirect("dashboard")
+    if request.method == "POST" and not reserve_login_attempt(request):
+        response = HttpResponse("Too many sign-in attempts. Try again in 15 minutes.", status=429)
+        response["Retry-After"] = "900"
+        return response
     form = AuthenticationForm(request, data=request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         login(request, form.get_user())
