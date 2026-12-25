@@ -1,0 +1,38 @@
+from django import forms
+from django.db import transaction
+from django.http import HttpResponseForbidden, HttpResponse
+from django.shortcuts import get_object_or_404, render, redirect
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+from .models import Product, Master, Allocation
+from .review import allowed
+
+@never_cache
+@require_http_methods(["GET","POST"])
+def allocate(request, pk):
+    if not allowed(request.user):
+        return HttpResponseForbidden("Purchase access required.")
+    with transaction.atomic():
+        product = get_object_or_404(Product.objects.select_for_update().defer("photo"),pk=pk,status="approved")
+        latest = Allocation.objects.filter(product=product).order_by("-pk").first()
+        shops = list(Master.objects.filter(kind="showroom",active=True))
+        class AllocationForm(forms.Form):
+            mode = forms.ChoiceField(choices=[(k,v) for k,v in [("central","Centralised"),("direct","Direct showroom")] if product.vendor.mode in (k,"both")])
+            expected = forms.IntegerField(widget=forms.HiddenInput,min_value=0)
+        form = AllocationForm(request.POST if request.method=="POST" else None,initial={"expected":latest.pk if latest else 0,"mode":latest.mode if latest else None})
+        for shop in shops:
+            form.fields["shop_"+str(shop.pk)] = forms.IntegerField(label=shop.name,min_value=0,max_value=product.quantity,initial=(latest.quantities.get(str(shop.pk),0) if latest else 0))
+        if request.method=="POST" and form.is_valid():
+            if form.cleaned_data["expected"] != (latest.pk if latest else 0):
+                return HttpResponse("Allocation changed. Reload before saving.",status=409)
+            if latest and latest.confirmed:
+                return HttpResponse("Confirmed allocation is locked.",status=409)
+            quantities = {str(s.pk):form.cleaned_data["shop_"+str(s.pk)] for s in shops}
+            total = sum(quantities.values())
+            confirmed = request.POST.get("action")=="confirm"
+            if total>product.quantity or (confirmed and total==0):
+                form.add_error(None,"Allocation must not exceed available quantity; confirmation requires a positive total.")
+            else:
+                Allocation.objects.create(product=product,actor=request.user,mode=form.cleaned_data["mode"],quantities=quantities,total=total,value=product.price*total,confirmed=confirmed)
+                return redirect("allocate_product",pk=pk)
+        return render(request,"accounts/allocation.html",{"product":product,"form":form,"latest":latest,"history":Allocation.objects.filter(product=product).select_related("actor").order_by("-pk")})
