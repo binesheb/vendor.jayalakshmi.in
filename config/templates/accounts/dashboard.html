@@ -10,7 +10,7 @@
 <article class="module"><h3>Product submissions</h3><p>Review submitted products and photos.</p><span class="status">Pending implementation</span></article>
 <article class="module"><h3>Purchase approvals</h3><p>Approve, reject, hold or request alternatives.</p><a class="action" href="{% url 'review_queue' %}">Review products</a></article>
 <article class="module"><h3>Showroom allocations</h3><p>Allocate approved quantities to showrooms.</p><span class="status">Pending implementation</span></article>
-<article class="module"><h3>Users and permissions</h3><p>Create vendor and purchase team accounts.</p><a class="action" href="{% url 'manage_accounts' %}">Manage accounts</a></article>
+<article class="module"><h3>Users and permissions</h3><a class="action" href="{% url 'manage_roles' %}">Roles and permissions</a><p>Create vendor and purchase team accounts.</p><a class="action" href="{% url 'manage_accounts' %}">Manage accounts</a></article>
 <article class="module"><h3>Reports</h3><p>Review purchasing and submission activity.</p><a class="action" href="{% url 'reports' %}">Reports</a> <a class="action" href="{% url 'admin_activity' %}">Administrative activity</a></article>
 </section>
 {% elif request.path == "/purchase" or request.path == "/purchase/" %}<section class="module"><h2>Purchase review</h2><a class="action" href="{% url 'reports' %}">Reports</a><a class="action" href="{% url 'review_queue' %}">Review products</a></section>{% else %}<section class="module"><h2>Product submissions</h2><p>Vendor accounts can submit and track products.</p><a class="action" href="{% url 'product_new' %}">New product</a> <a class="action" href="{% url 'product_history' %}">My products</a></section>{% endif %}
