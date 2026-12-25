@@ -64,6 +64,9 @@ class Allocation(models.Model):
     confirmed = models.BooleanField(default=False)
     created = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["product"],condition=models.Q(confirmed=True),name="one_confirmed_allocation"),models.CheckConstraint(condition=models.Q(confirmed=False)|models.Q(total__gt=0),name="confirmed_allocation_positive"),models.CheckConstraint(condition=models.Q(value__gte=0),name="allocation_value_nonnegative")]
+
 class Notification(models.Model):
     recipient = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
     product = models.ForeignKey(Product,null=True,blank=True,on_delete=models.PROTECT)
