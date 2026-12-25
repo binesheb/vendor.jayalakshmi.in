@@ -34,6 +34,9 @@ def allocate(request, pk):
                 form.add_error(None,"Allocation must not exceed available quantity; confirmation requires a positive total.")
             else:
                 Allocation.objects.create(product=product,actor=request.user,mode=form.cleaned_data["mode"],quantities=quantities,total=total,value=product.price*total,confirmed=confirmed)
+                if confirmed:
+                    from .notifications import notify
+                    notify(product.vendor.user,"Showroom allocation confirmed",product)
                 return redirect("allocate_product",pk=pk)
         history = list(Allocation.objects.filter(product=product).select_related("actor").order_by("-pk"))
         names = {str(s.pk):s.name for s in Master.objects.filter(kind="showroom")}
