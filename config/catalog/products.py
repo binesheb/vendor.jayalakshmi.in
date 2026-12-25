@@ -70,6 +70,9 @@ def edit(request, pk=None, original=None):
                 return HttpResponseForbidden("Alternative request is no longer open.")
             product.status = "submitted" if request.POST.get("action")=="submit" else "draft"
             product.save()
+            if product.status == "submitted":
+                from .notifications import notify_purchase
+                notify_purchase("Alternative submitted" if product.alternative_to_id else "New product submitted",product)
             return redirect("product_history")
     return render(request,"accounts/product_form.html",{"form":form,"product":product,"parent":parent or product.alternative_to})
 
