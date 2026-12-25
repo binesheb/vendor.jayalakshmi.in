@@ -81,7 +81,7 @@ def edit(request, pk=None, original=None):
                 from .notifications import notify_purchase
                 notify_purchase("Alternative submitted" if product.alternative_to_id else "New product submitted",product)
             return redirect("product_history")
-    return render(request,"accounts/product_form.html",{"form":form,"product":product,"parent":parent or product.alternative_to})
+    return render(request,"accounts/product_form.html",{"form":form,"product":product,"parent":parent or product.alternative_to,"colour_swatches":dict(Master.objects.filter(kind="colour",active=True).values_list("pk","code"))})
 
 @never_cache
 @require_safe
