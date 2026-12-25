@@ -6,7 +6,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_safe
 from PIL import Image, ImageOps, UnidentifiedImageError
-from .models import Product, Master, VendorProfile
+from .models import Product, Master, VendorProfile, Allocation
 
 def vendor(request):
     if not request.user.is_authenticated or request.user.is_superuser or not request.user.groups.filter(name="Vendor").exists() or request.user.groups.filter(name="Purchase").exists():
@@ -48,7 +48,8 @@ def history(request):
     profile = vendor(request)
     if not profile:
         return HttpResponseForbidden("Active vendor profile required.")
-    return render(request,"accounts/products.html",{"products":Product.objects.filter(vendor=profile).defer("photo").select_related("alternative_to").prefetch_related("decision_set","alternatives").order_by("-created")})
+    from django.db.models import Prefetch
+    return render(request,"accounts/products.html",{"products":Product.objects.filter(vendor=profile).defer("photo").select_related("alternative_to").prefetch_related("decision_set","alternatives",Prefetch("allocation_set",queryset=Allocation.objects.filter(confirmed=True),to_attr="confirmed_allocations")).order_by("-created")})
 
 @never_cache
 @require_http_methods(["GET","POST"])
