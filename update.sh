@@ -15,8 +15,7 @@ git fetch origin main
 git merge-base --is-ancestor "$previous" origin/main || exit 1
 target=$(git rev-parse origin/main)
 
-read -r -p "Confirm maintenance window and external access blocked [BLOCKED]: " confirmation
-[[ "$confirmation" == BLOCKED ]] || exit 1
+echo "Starting maintenance update; web service will temporarily stop."
 backup=$(mktemp -d "${HOME}/vendor-portal-update.XXXXXXXX")
 cp -- .env "$backup/.env"
 printf '%s\n' "$previous" > "$backup/revision"
