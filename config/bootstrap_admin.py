@@ -16,7 +16,10 @@ def main():
         password = os.environ.get("INITIAL_ADMIN_PASSWORD")
         if not password:
             raise RuntimeError("INITIAL_ADMIN_PASSWORD required for fresh database")
-        User.objects.create_superuser(username="admin", password=password)
+        from django.contrib.auth.models import Group
+        group, _ = Group.objects.get_or_create(name="Password change required")
+        user = User.objects.create_superuser(username="admin", password=password)
+        user.groups.add(group)
         print("Initial administrator created; password change required before dashboard access.")
 
 if __name__ == "__main__":
