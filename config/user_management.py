@@ -1,5 +1,5 @@
 from django import forms
-from config.catalog.models import AuditEvent
+from config.catalog.models import AuditEvent, VendorProfile
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
@@ -14,6 +14,12 @@ class AccountForm(forms.Form):
     name = forms.CharField(max_length=150)
     role = forms.ChoiceField(choices=[("Vendor","Vendor"),("Purchase","Purchase team")])
     password = forms.CharField(widget=forms.PasswordInput, strip=False)
+    business_name = forms.CharField(max_length=150,required=False)
+    phone = forms.CharField(max_length=30,required=False)
+    email = forms.EmailField(required=False)
+    address = forms.CharField(widget=forms.Textarea,required=False)
+    gstin = forms.CharField(max_length=15,required=False)
+    mode = forms.ChoiceField(choices=VendorProfile._meta.get_field("mode").choices,initial="both",required=False)
     def clean_username(self):
         value = self.cleaned_data["username"].strip().lower()
         get_user_model()._meta.get_field("username").run_validators(value)
@@ -22,6 +28,13 @@ class AccountForm(forms.Form):
         return value
     def clean(self):
         data = super().clean()
+        if data.get("role")=="Vendor":
+            for field in ("business_name","phone"):
+                if not data.get(field):
+                    self.add_error(field,"Required for vendor accounts.")
+            import re
+            if data.get("gstin") and not re.fullmatch(r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]",data["gstin"].upper()):
+                self.add_error("gstin","Invalid GSTIN format.")
         if data.get("password"):
             validate_password(data["password"], get_user_model()(username=data.get("username",""), first_name=data.get("name","")))
         return data
@@ -40,13 +53,15 @@ def accounts(request):
                 data = form.cleaned_data
                 user = get_user_model().objects.create_user(username=data["username"], first_name=data["name"], password=data["password"])
                 user.groups.add(Group.objects.get_or_create(name=data["role"])[0], Group.objects.get_or_create(name="Password change required")[0])
+                if data["role"]=="Vendor":
+                    VendorProfile.objects.create(user=user,business_name=data["business_name"],contact_person=data["name"],phone=data["phone"],email=data["email"],address=data["address"],gstin=data["gstin"].upper(),mode=data["mode"] or "both",active=True)
                 from config.catalog.notifications import notify_admin
                 notify_admin("Account created: "+user.username)
                 AuditEvent.objects.create(actor=request.user,target=user,action="account_created")
             return redirect("manage_accounts")
         except IntegrityError:
             form.add_error("username","Username already exists.")
-    users = get_user_model().objects.filter(is_superuser=False).prefetch_related("groups").order_by("username")
+    users = get_user_model().objects.filter(is_superuser=False).select_related("vendorprofile").prefetch_related("groups").order_by("username")
     return render(request,"accounts/manage.html",{"form":form,"accounts":users})
 
 @never_cache
@@ -58,6 +73,7 @@ def toggle_account(request, user_id):
         user = get_object_or_404(get_user_model().objects.select_for_update(), pk=user_id, is_superuser=False, is_staff=False)
         user.is_active = not user.is_active
         user.save(update_fields=["is_active"])
+        VendorProfile.objects.filter(user=user).update(active=user.is_active)
         if not user.is_active:
             # Invalidate existing sessions even if the account is later reactivated.
             user.set_unusable_password()
