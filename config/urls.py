@@ -66,6 +66,7 @@ if "django.contrib.auth" in settings.INSTALLED_APPS:
         path("purchase/review/<uuid:pk>/", review.detail, name="review_detail"),
         path("purchase/review/<uuid:pk>/photo/", review.photo, name="review_photo"),
         path("products/", products.history, name="product_history"),
+        path("products/<uuid:original>/alternative/", products.edit, name="product_alternative"),
         path("products/new/", products.edit, name="product_new"),
         path("products/<uuid:pk>/edit/", products.edit, name="product_edit"),
         path("products/<uuid:pk>/photo/", products.photo, name="product_photo"),
