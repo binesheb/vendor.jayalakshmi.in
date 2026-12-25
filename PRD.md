@@ -1,6 +1,6 @@
 # Product requirements
 
-Status: baseline approved scope; detailed controls proposed.
+Status: approved FR-01–10 baseline and SRM documentation foundation. Source implementation present for core workflows; current production and manual/runtime acceptance remain open. Proposed extensions are not automatically approved.
 
 ## Functional requirements
 - FR-01: Admin creates vendor account and business profile atomically, active by default, and manages profile, access and password reset in one interface. First login requires password change. Existing disabled vendors remain disabled until explicit action. Admin manages internal accounts. Vendor sees only own submissions. Verify cross-account access is denied.
@@ -41,3 +41,15 @@ The existing FR-01–10 baseline remains approved. The 193-item SRM tracker defi
 - [193-item tracker](IMPLEMENTATION-ROADMAP.md)
 
 Comparable feature references: JOOR visual assortment planning (https://www.joor.com/visual-assortment-planning), SAP Ariba procure-to-pay (https://www.sap.com/india/products/spend-management/procure-to-pay.html). Adopt functional concepts, not proprietary assets. Additional competitor and legal research pending.
+
+
+## Source-reconciled baseline (PDS-001 / SRM-001, 2026-12-25)
+
+Reviewed exact source commit `765cb461a6db9cd417177cd3bc8284f8b3c1780e`. The approved requirements above remain authoritative; this is documentation evidence, not a release or new feature approval. Current source: unified account/vendor creation and management, master records, colour-specific submission and private photo access, purchasing decisions and alternatives, showroom allocations, notification inbox, summary reports with CSV, and an administrative audit view. Django models/migrations 0001–0010 are present. Production state and current manual test results have not been independently established.
+
+- Current photo implementation stores normalized JPEG bytes in PostgreSQL (`Product.photo`), not filesystem storage; server-side limit 12 MB and 25 megapixels for JPEG/PNG/WebP. Physical camera/gallery/retry/duplicate-colour acceptance remains open (FR-07–10).
+- FR-02 price discrepancy: the PRD says nonnegative but `Product.price` currently has minimum INR 0.01. Resolve the business rule separately; no behavior changed by this documentation.
+- UI routes currently expose role-based server-rendered workflows, not a documented `/api/v1/` business API. API coverage remains proposed, gated one module at a time; see [API standard](docs/API-STANDARD.md) and SRM-137–156.
+- Existing reports use product creation date and current price in some showroom calculations; correct cohort, timestamp and snapshot reconciliation remains VP-018 / SRM reporting work. Do not call current metrics financially authoritative without evidence.
+- Keep VP-012 Visual Buying Board approved for roadmap only; PO/delivery/finance and broader 193-item SRM expansion require separate approval. No duplicate feature IDs.
+- Manual/local verification, no automatic CI. Apply [JSPL-INFRA-STD-001 v1.1](https://github.com/binesheb/shield/blob/main/docs/jspl-subdomain-standard.md), [compliance register](docs/COMPLIANCE.md) and [acceptance tests](docs/ACCEPTANCE-TESTS.md) to each approved change. Legal applicability, production approval and operating evidence remain open.

@@ -4,14 +4,14 @@ All entries OPEN unless objective evidence is recorded. No release authorized.
 
 | ID | Severity | Evidence / gap | Remediation | Dependencies | Acceptance criteria | Status | Verification / reviewer / date | Residual risk |
 |---|---|---|---|---|---|---|---|---|
-| VP-001 | High | Empty application | Implement schema, migrations and authentication | PRD | FR-01 tests pass | OPEN | None | Unauthorized access |
-| VP-002 | High | No product submission | Implement vendor UI, validation and private uploads | VP-001 | FR-02 and upload security tests pass | OPEN | None | Data exposure |
-| VP-003 | High | No approval workflow | Implement state transitions and audit trail | VP-002 | FR-03 tests pass | OPEN | None | Untraceable decisions |
-| VP-004 | High | No allocations | Implement showroom master and transactional allocations | VP-003 | FR-04/05 concurrency and permissions tests pass | OPEN | None | Over-allocation |
-| VP-005 | High | No deployment | Docker Compose, install/update scripts, health checks | VP-001 | Clean Linux install on 3005 and update verified | OPEN | None | Downtime |
+| VP-001 | High | Account, profile, auth/roles and migrations present | Verify unified account workflow, cross-role and cross-vendor denial | PRD FR-01 | Manual FR-01 and negative permission tests | IN PROGRESS | Source baseline below; earlier CI historical only | Unauthorized access |
+| VP-002 | High | Product form, private photo routes and validation present | Verify source, price-rule discrepancy, drafts/submit and private uploads | VP-001 | FR-02 and negative upload/ownership tests | IN PROGRESS | Source baseline below | Data exposure |
+| VP-003 | High | Decision and alternative workflow source exists | Verify ownership, transitions, history and concurrent changes | VP-002 | FR-03 tests pass | IN PROGRESS | Source baseline below | Untraceable decisions |
+| VP-004 | High | Showroom masters and allocation source/partial DB constraints present | Qualify quantity invariants, data integrity and permissions | VP-003 | FR-04/05 concurrency and permissions tests pass | IN PROGRESS | Source baseline below; VP-017 remains open | Over-allocation |
+| VP-005 | High | Compose, install/update/clean-install and health source present; owner reported deployed portal | Verify exact current revision, isolated lifecycle and JSPL infrastructure gates | VP-001 | Clean Linux install, preserving update, health and recovery verified | IN PROGRESS | Historical operator report and mocked reset evidence below | Downtime |
 | VP-006 | High | No recovery | Backup/restore scripts and off-host policy | VP-005 | Restore drill passes | OPEN | None | Data loss |
 | VP-007 | High | No security verification | Threat model, dependency scanning, RBAC/CSRF tests, secret checks | VP-001–006 | No unresolved high/critical release blockers | OPEN | None | Compromise |
-| VP-008 | High | No CI | Add automated tests and container build | VP-001–005 | Green main workflow with recorded SHA | OPEN | None | Regression |
+| VP-008 | High | Automatic CI removed at owner request; local test source retained | Run manual/local test, migration checks, container build and smoke at exact revision where approved | VP-001–005 | Recorded commands, exact SHA, outcomes and limitations; no mandatory CI | IN PROGRESS | Historical CI only; current manual evidence pending | Regression |
 | VP-009 | Medium | Public repository | Confirm visibility with owner; never store sensitive data | Owner decision | Visibility reviewed and secret scan passes | OPEN | None | Source exposure |
 | VP-010 | Medium | Procurement rules incomplete | Confirm PO and delivery requirements | Business decision | Approved specification and tests | OPEN | None | Workflow mismatch |
 
@@ -21,10 +21,10 @@ Owner: unassigned unless explicitly designated. Use stable IDs, append dated evi
 Operator reported successful Docker image build, network creation and healthy web container on port 3005. install.sh foundation smoke test passed on JSPL Linux server. Independent endpoint and CI checks remain pending. clean-install.sh and update.sh committed; operator reported resolving duplicate nested clone, but successful update health output not supplied. VP-005 remains OPEN for database-aware deployment.
 
 ## Approved administrator milestone
-Initial account admin/admin, mandatory password change before dashboard access, Django password hashing, PostgreSQL persistence, logout and secure sessions. Bootstrap only on fresh database; updates must never reset passwords. Keep public access disabled until default credentials changed. Implement and test database-aware install, clean-install, update and recovery before release. VP-001 remains OPEN; authentication code not yet implemented.
+Initial account admin/admin, mandatory password change before dashboard access, Django password hashing, PostgreSQL persistence, logout and secure sessions. Bootstrap only on fresh database; updates must never reset passwords. Keep public access disabled until default credentials changed. Implement and test database-aware install, clean-install, update and recovery before release. Historical foundation status; authentication and unified account management source now exists. VP-001 retains runtime acceptance gates.
 
 ## Mobile-first release gate — 2026-12-25
-VP-011 | High | Mobile vendor implementation absent | Implement PRD FR-07–10, camera/gallery, drafts, retry, colour duplication and responsive navigation | Dependencies VP-001–003 | All PRD mobile acceptance tests and physical Android/iPhone checks pass | OPEN | Specification committed; implementation and verification pending; owner unassigned | Residual risk: failed submissions and mobile usability barriers.
+VP-011 | High | Vendor mobile-oriented forms, image upload and drafts exist; all FR-07–10 acceptance not established | Verify/complete PRD FR-07–10, camera/gallery, drafts, retry, colour duplication and responsive navigation | Dependencies VP-001–003 | All PRD mobile acceptance tests and physical Android/iPhone checks pass | OPEN | Specification committed; implementation and verification pending; owner unassigned | Residual risk: failed submissions and mobile usability barriers.
 
 
 ## Deployment lifecycle audit — 2026-12-25
@@ -92,7 +92,7 @@ Only SRM-001–008 documentation authorized. Remaining items require separate ap
 ### A
 | ID | Requirement | Status | Dependency | Acceptance evidence required |
 |---|---|---|---|---|
-| SRM-001 | Reconcile PRD | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
+| SRM-001 | Reconcile PRD | DOCUMENTATION UPDATED; REVIEW PENDING | Owner approval | Source-trace and approved-scope reconciliation below; owner acceptance and separate runtime evidence |
 | SRM-002 | Implementation tracker | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
 | SRM-003 | Indian compliance register | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
 | SRM-004 | Data dictionary | DOCUMENTATION IN PROGRESS | Owner approval | Reviewed document and owner acceptance |
@@ -329,3 +329,24 @@ Only SRM-001–008 documentation authorized. Remaining items require separate ap
 | SRM-191 | Load tests | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate load tests with authorized workflow, negative access tests where applicable, and recorded manual evidence |
 | SRM-192 | Documentation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate documentation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
 | SRM-193 | Release rollback | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate release rollback with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+
+## PDS-001 / SRM-001 source reconciliation — 2026-12-25
+
+Owner approved this documentation-only change. Reviewed exact main source `765cb461a6db9cd417177cd3bc8284f8b3c1780e` including routes, models, migrations, listed workflow code and test declarations. Existing 193 SRM IDs and earlier historical evidence are retained; presence in source is not proof of successful test execution or production behavior. No new feature implementation approval is implied.
+
+| Requirement / existing IDs | Actual source at reviewed SHA | Disposition / remaining acceptance |
+|---|---|---|
+| FR-01 / VP-001 / SRM-021 | `config/user_management.py`, `account_views.py`, `VendorProfile`, `test_unified_vendor.py`, auth routes | Source present; run account lifecycle, role separation, existing disabled record and cross-vendor tests manually. |
+| FR-02 / VP-002 / FR-05 | `config/catalog/products.py`, `Master`, `Product`, migrations 0002/0010 | One colour/photo product; private photo bytes in database; 12 MB/25 MP server checks and normalization; standard masters source present. Resolve PRD nonnegative versus model minimum 0.01 separately; validate mobile forms and duplicate submit/retry. |
+| FR-03 / VP-003 | `config/catalog/review.py`, `Decision`, `Product.alternative_to`, migration 0004 and related routes | Review and alternatives present; verify state transitions, ownership, audit and race behavior. |
+| FR-04 / VP-004 / VP-017 / SRM-097 | `config/catalog/allocation.py`, `Allocation`, migrations 0005/0007 | Confirmed uniqueness and positive/value constraints present; transactional quantity limits, concurrent requests and showroom scope still require runtime evidence. |
+| VP-015/016 / SRM-014/015 | `LoginThrottle`, `AuditEvent`, migrations 0008/0009, `test_audit.py` | Model/source present; throttle abuse behavior, audit coverage/immutability/retention not established. |
+| Notifications and reports / VP-018 / SRM-157–177 | `config/catalog/notifications.py`, `reports.py`, inbox/read, reports and activity routes | Source has notification inbox and purchasing summaries/CSV with formula-escape helper. Current cohort uses creation date, average decision age from creation and some showroom amounts from current product price. Reconcile to approved submitted events, snapshots and role scopes; no false zero/savings or API parity claim. |
+| FR-06 / VP-010 / SRM purchasing, delivery, finance | No PO/receipt/invoice models or versioned API routes identified in reviewed source | Proposed only; separate approval required. |
+| VP-012 | Owner-approved roadmap Visual Buying Board | PLANNED, not coded; no duplicate SRM proposal. |
+| VP-005/006/019, SRM-178–193 | `install.sh`, `update.sh`, `clean-install.sh`, Compose overlay, database recovery and deployment tests | Historical successful CI and owner live report are not current deployment qualification. Apply JSPL-INFRA-STD-001 v1.1; manual isolated install/update/restore, HTTPS/access and physical mobile acceptance gates. |
+| VP-008 / SRM-001 | No `.github/workflows/ci.yml` in exact tree; local tests exist | Owner-approved no-CI policy. Use manual/local tests and exact SHA evidence; no CI reintroduction. |
+| API (SRM-137–156) | `config/urls.py` exposes browser actions and JSON health only; no `/api/v1/` business endpoints | API standard and module coverage matrix in [docs/API-STANDARD.md](docs/API-STANDARD.md); each implementation remains proposed and requires approval. |
+| Legal applicability (SRM-003) | [docs/COMPLIANCE.md](docs/COMPLIANCE.md) covers candidate obligations | Applicability/effective dates, responsible legal/finance review and acceptance evidence open. No certification claim. |
+
+SRM-001 document reconciliation completed at source-inspection scope; acceptance is documentation review and byte-verification of committed source, not a runtime test. Future implementation uses one approved item, manual test evidence, direct main, then next approval. Owner: unassigned for execution unless specified; reviewer: BNSH.ai, 2026-12-25. Remaining risks: access isolation, report accuracy, change safety, API and legal qualification.
