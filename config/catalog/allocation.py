@@ -35,4 +35,8 @@ def allocate(request, pk):
             else:
                 Allocation.objects.create(product=product,actor=request.user,mode=form.cleaned_data["mode"],quantities=quantities,total=total,value=product.price*total,confirmed=confirmed)
                 return redirect("allocate_product",pk=pk)
-        return render(request,"accounts/allocation.html",{"product":product,"form":form,"latest":latest,"history":Allocation.objects.filter(product=product).select_related("actor").order_by("-pk")})
+        history = list(Allocation.objects.filter(product=product).select_related("actor").order_by("-pk"))
+        names = {str(s.pk):s.name for s in Master.objects.filter(kind="showroom")}
+        for item in history:
+            item.lines = [(names.get(key,key),qty) for key,qty in item.quantities.items() if qty]
+        return render(request,"accounts/allocation.html",{"product":product,"form":form,"latest":latest,"history":history})
