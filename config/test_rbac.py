@@ -9,6 +9,8 @@ class RBACTests(TestCase):
         self.role=Group.objects.create(name="Portal: Test")
         self.role.permissions.add(Permission.objects.get(content_type__app_label="catalog",codename="portal_reports_read"))
         self.user.groups.add(self.role)
+        from config.catalog.models import OrganizationalScope
+        OrganizationalScope.objects.create(user=self.user,unrestricted=True)
     def test_report_only(self):
         self.client.force_login(self.user)
         self.assertEqual(self.client.get(reverse("reports")).status_code,200)
