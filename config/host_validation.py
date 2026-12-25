@@ -7,7 +7,7 @@ class NumericOrConfiguredHostMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
         self.names = {"localhost", "vendor.jayalakshmi.in"}
-        self.names.update(name.strip().strip("'\\"").lower().rstrip(".") for name in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if name.strip())
+        self.names.update(name.strip().strip(chr(39) + chr(34)).lower().rstrip(".") for name in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if name.strip())
 
     def __call__(self, request):
         domain, _ = split_domain_port(request.get_host().lower())
