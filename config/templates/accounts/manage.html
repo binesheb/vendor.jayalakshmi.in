@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Accounts | Jayalakshmi Silks</title><style>{% include "accounts/theme.css.html" %}</style></head>
+<body><div class="wrap"><header><div class="brand"><div class="mark" aria-hidden="true">J</div><div><div class="eyebrow">JAYALAKSHMI SILKS</div><p class="brand-subtitle">Account management</p></div></div><a class="action" href="{% url 'admin_workspace' %}">Dashboard</a></header>
+<main><h1>Vendor and purchase accounts</h1><p>Create individual accounts with a temporary password. Password change is required on first sign-in.</p>
+<section class="module"><h2>Create account</h2><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Create account</button></form></section>
+<h2>Existing accounts</h2><section class="modules">{% for account in accounts %}<article class="module"><h3>{{ account.username }}</h3><p>{{ account.first_name }}</p><p>{% for group in account.groups.all %}{{ group.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p><span class="status">{% if account.is_active %}Active{% else %}Disabled{% endif %}</span></article>{% empty %}<p>No accounts created yet.</p>{% endfor %}</section></main></div></body></html>
