@@ -13,6 +13,13 @@ def vendor(request):
         return None
     return VendorProfile.objects.filter(user=request.user,active=True).first()
 
+def vendor_denied(request):
+    if request.user.is_authenticated and request.user.groups.filter(name="Vendor").exists() and not request.user.is_superuser and not request.user.groups.filter(name="Purchase").exists():
+        if not VendorProfile.objects.filter(user=request.user).exists():
+            return HttpResponseForbidden("Your login account is active, but your vendor business profile has not been created. Contact the administrator.")
+        return HttpResponseForbidden("Your vendor business profile is inactive. Contact the administrator.")
+    return HttpResponseForbidden("Vendor access required.")
+
 class ProductForm(forms.ModelForm):
     photo = forms.FileField(widget=forms.ClearableFileInput(attrs={"accept":"image/jpeg,image/png,image/webp"}))
     class Meta:
@@ -47,7 +54,7 @@ class ProductForm(forms.ModelForm):
 def history(request):
     profile = vendor(request)
     if not profile:
-        return HttpResponseForbidden("Active vendor profile required.")
+        return vendor_denied(request)
     from django.db.models import Prefetch
     return render(request,"accounts/products.html",{"products":Product.objects.filter(vendor=profile).defer("photo").select_related("alternative_to").prefetch_related("decision_set","alternatives",Prefetch("allocation_set",queryset=Allocation.objects.filter(confirmed=True),to_attr="confirmed_allocations")).order_by("-created")})
 
@@ -57,7 +64,7 @@ def edit(request, pk=None, original=None):
     from django.db import transaction
     profile = vendor(request)
     if not profile:
-        return HttpResponseForbidden("Active vendor profile required.")
+        return vendor_denied(request)
     with transaction.atomic():
         parent = get_object_or_404(Product.objects.select_for_update().defer("photo"),pk=original,vendor=profile,status="alternative") if original else None
         product = get_object_or_404(Product.objects.select_for_update(),pk=pk,vendor=profile,status="draft") if pk else Product(vendor=profile,alternative_to=parent)
@@ -81,6 +88,6 @@ def edit(request, pk=None, original=None):
 def photo(request, pk):
     profile = vendor(request)
     if not profile:
-        return HttpResponseForbidden("Active vendor profile required.")
+        return vendor_denied(request)
     product = get_object_or_404(Product,pk=pk,vendor=profile)
     return HttpResponse(bytes(product.photo),content_type="image/jpeg")
