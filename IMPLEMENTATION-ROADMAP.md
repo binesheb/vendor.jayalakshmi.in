@@ -105,7 +105,7 @@ Only SRM-001–008 documentation authorized. Remaining items require separate ap
 | ID | Requirement | Status | Dependency | Acceptance evidence required |
 |---|---|---|---|---|
 | SRM-009 | Granular RBAC | FIXED-UNVERIFIED | Approved specification; foundation and relevant security controls | Demonstrate granular rbac with authorized workflow, negative access tests where applicable, and recorded manual evidence |
-| SRM-010 | Showroom and department restrictions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate showroom and department restrictions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
+| SRM-010 | Showroom and department restrictions | PARTIAL-UNVERIFIED | Approved specification; foundation and relevant security controls | Demonstrate showroom and department restrictions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
 | SRM-011 | Vendor isolation | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate vendor isolation with authorized workflow, negative access tests where applicable, and recorded manual evidence |
 | SRM-012 | MFA and passkeys | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate mfa and passkeys with authorized workflow, negative access tests where applicable, and recorded manual evidence |
 | SRM-013 | Password and sessions | PROPOSED | Approved specification; foundation and relevant security controls | Demonstrate password and sessions with authorized workflow, negative access tests where applicable, and recorded manual evidence |
@@ -354,3 +354,6 @@ SRM-001 document reconciliation completed at source-inspection scope; acceptance
 
 ### SRM-009 implementation evidence
 Owner approved. Django groups and seven portal capabilities; migration 0011 preserves legacy Purchase permissions, Vendor boundary remains mandatory. Superadmin-only role management, grants/revocations audited. Tests config.test_rbac added at 48030e737aa83eebf5910d68fc4107333a3078dc. Manual execution and production migration pending. Existing account administration remains superadmin-only; entity/showroom scopes and future module roles pending. Login throttle typo record.expire_date corrected to record.expires. Residual risks: runtime migration, UI visibility and full regression not verified. No CI.
+
+### SRM-010 owner approved
+Scope model and migration 0012, superadmin configuration, global access fail-closed, legacy Purchase migration and new Purchase scope, regression tests through 5635f988a5179aca42384c8f95482f543f084d8e. Restricted users denied global routes; per-showroom/department record access not yet implemented because current product and allocation schema lacks department ownership and normalized allocation lines. Existing custom RBAC users without scope denied pending explicit assignment. Tests authored, not executed. No CI or deployment. Residual risk: incomplete scoped workflows and migration/runtime verification. SRM-009 tests also not executed.
