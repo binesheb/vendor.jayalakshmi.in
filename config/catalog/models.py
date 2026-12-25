@@ -25,3 +25,21 @@ class VendorProfile(models.Model):
     gstin = models.CharField(max_length=15, blank=True)
     mode = models.CharField(max_length=20, choices=[("central","Centralised"),("direct","Direct showroom"),("both","Both")], default="both")
     active = models.BooleanField(default=True)
+
+import uuid
+from decimal import Decimal
+from django.core.validators import MinValueValidator
+
+class Product(models.Model):
+    id = models.UUIDField(primary_key=True,default=uuid.uuid4,editable=False)
+    vendor = models.ForeignKey(VendorProfile,on_delete=models.PROTECT)
+    category = models.ForeignKey(Master,on_delete=models.PROTECT,related_name="+")
+    fabric = models.ForeignKey(Master,on_delete=models.PROTECT,related_name="+")
+    design = models.ForeignKey(Master,on_delete=models.PROTECT,related_name="+")
+    colour = models.ForeignKey(Master,on_delete=models.PROTECT,related_name="+")
+    photo = models.BinaryField(editable=False)
+    quantity = models.PositiveIntegerField(validators=[MinValueValidator(1)])
+    price = models.DecimalField(max_digits=12,decimal_places=2,validators=[MinValueValidator(Decimal("0.01"))])
+    lead_days = models.PositiveIntegerField()
+    status = models.CharField(max_length=20,choices=[("draft","Draft"),("submitted","Submitted")],default="draft")
+    created = models.DateTimeField(auto_now_add=True)
