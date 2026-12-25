@@ -84,3 +84,15 @@ class AuditEvent(models.Model):
     target = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="+")
     action = models.CharField(max_length=40)
     created = models.DateTimeField(auto_now_add=True)
+
+class Department(models.Model):
+    name=models.CharField(max_length=150,unique=True)
+    active=models.BooleanField(default=True)
+    def __str__(self):
+        return self.name
+
+class OrganizationalScope(models.Model):
+    user=models.OneToOneField(settings.AUTH_USER_MODEL,on_delete=models.CASCADE)
+    unrestricted=models.BooleanField(default=False)
+    showrooms=models.ManyToManyField(Master,blank=True)
+    departments=models.ManyToManyField(Department,blank=True)
