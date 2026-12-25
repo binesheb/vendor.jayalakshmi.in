@@ -27,7 +27,7 @@ def reserve_login_attempt(request):
             return False
         LoginThrottle.objects.update_or_create(key=key, defaults={
             "count": count + 1,
-            "expires": record.expire_date if count else now + timedelta(minutes=15),
+            "expires": record.expires if count else now + timedelta(minutes=15),
         })
     return True
 
