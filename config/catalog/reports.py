@@ -8,7 +8,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 from .models import Product, Allocation, Decision, Master, VendorProfile, AuditEvent
-from .review import allowed
+from config.rbac import permitted
 
 class Filters(forms.Form):
     start = forms.DateField(required=False,widget=forms.DateInput(attrs={"type":"date"}))
@@ -28,7 +28,7 @@ def safe_cell(value):
 @never_cache
 @require_safe
 def reports(request):
-    if not allowed(request.user):
+    if not permitted(request.user,"reports_read"):
         return HttpResponseForbidden("Purchase access required.")
     form=Filters(request.GET)
     if not form.is_valid():
@@ -85,7 +85,7 @@ def reports(request):
 @never_cache
 @require_safe
 def activity(request):
-    if not request.user.is_authenticated or not request.user.is_superuser:
+    if not permitted(request.user,"audit_read"):
         return HttpResponseForbidden("Administrator access required.")
     from django.core.paginator import Paginator
     records=AuditEvent.objects.select_related("actor","target").order_by("-pk")
