@@ -49,6 +49,8 @@ def detail(request,pk):
             Decision.objects.create(product=product,actor=request.user,previous=product.status,decision=state,remarks=form.cleaned_data["remarks"])
             product.status=state
             product.save(update_fields=["status"])
+            from .notifications import notify
+            notify(product.vendor.user,"Product: "+product.get_status_display(),product)
             return redirect("review_detail",pk=pk)
         return render(request,"accounts/review_detail.html",{"product":product,"history":history,"form":form})
 
