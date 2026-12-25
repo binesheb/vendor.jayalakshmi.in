@@ -1,0 +1,4 @@
+# Decision register
+D001 approved 2026-12-25: SRM-001–008 documentation foundation only; 193-item proposed tracker; direct main; no CI. No production changes.
+Prior decisions: unified vendor onboarding active by default, preserve existing data and disabled status; one colour-specific product; central/direct supply; standard textile masters; clean install no backup, explicit destructive confirmation; update preserves data; visual buying board roadmap approved only; no automatic CI.
+Future decisions: granular security and API foundation, vendor statutory fields, procurement approval limits, tax and retention applicability, document numbering, integrations. Each proposal specifies what/why/where/who/how/impact/risk/acceptance; one approval at a time. Status approved/held/rejected, date and evidence. No implied approval of remaining SRM items.
