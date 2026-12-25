@@ -27,6 +27,8 @@ def allocate(request, pk):
                 return HttpResponse("Allocation changed. Reload before saving.",status=409)
             if latest and latest.confirmed:
                 return HttpResponse("Confirmed allocation is locked.",status=409)
+            if request.POST.get("action") not in ("draft","confirm"):
+                return HttpResponse("Invalid action.",status=400)
             quantities = {str(s.pk):form.cleaned_data["shop_"+str(s.pk)] for s in shops}
             total = sum(quantities.values())
             confirmed = request.POST.get("action")=="confirm"
