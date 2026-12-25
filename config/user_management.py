@@ -4,9 +4,9 @@ from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction, IntegrityError
 from django.http import HttpResponseForbidden
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 class AccountForm(forms.Form):
     username = forms.CharField(max_length=150)
@@ -44,3 +44,42 @@ def accounts(request):
             form.add_error("username","Username already exists.")
     users = get_user_model().objects.filter(is_superuser=False).prefetch_related("groups").order_by("username")
     return render(request,"accounts/manage.html",{"form":form,"accounts":users})
+
+@never_cache
+@require_POST
+def toggle_account(request, user_id):
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return HttpResponseForbidden("Administrator access required.")
+    with transaction.atomic():
+        user = get_object_or_404(get_user_model().objects.select_for_update(), pk=user_id, is_superuser=False, is_staff=False)
+        user.is_active = not user.is_active
+        user.save(update_fields=["is_active"])
+        if not user.is_active:
+            # Invalidate existing sessions even if the account is later reactivated.
+            user.set_unusable_password()
+            user.save(update_fields=["password"])
+    return redirect("manage_accounts")
+
+class ResetForm(forms.Form):
+    password = forms.CharField(widget=forms.PasswordInput, strip=False)
+
+@never_cache
+@require_http_methods(["GET","POST"])
+def reset_account(request, user_id):
+    if not request.user.is_authenticated or not request.user.is_superuser:
+        return HttpResponseForbidden("Administrator access required.")
+    user = get_object_or_404(get_user_model(), pk=user_id, is_superuser=False, is_staff=False)
+    form = ResetForm(request.POST if request.method == "POST" else None)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            user = get_object_or_404(get_user_model().objects.select_for_update(), pk=user_id, is_superuser=False, is_staff=False)
+            try:
+                validate_password(form.cleaned_data["password"], user)
+            except forms.ValidationError as exc:
+                form.add_error("password", exc)
+            else:
+                user.set_password(form.cleaned_data["password"])
+                user.save(update_fields=["password"])
+                user.groups.add(Group.objects.get_or_create(name="Password change required")[0])
+                return redirect("manage_accounts")
+    return render(request,"accounts/reset.html",{"form":form,"target":user})
