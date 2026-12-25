@@ -7,7 +7,7 @@ from django.http import HttpResponse, HttpResponseForbidden
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
-from .models import Product, Allocation, Decision, Master, VendorProfile, Notification
+from .models import Product, Allocation, Decision, Master, VendorProfile, AuditEvent
 from .review import allowed
 
 class Filters(forms.Form):
@@ -88,5 +88,5 @@ def activity(request):
     if not request.user.is_authenticated or not request.user.is_superuser:
         return HttpResponseForbidden("Administrator access required.")
     from django.core.paginator import Paginator
-    records=Notification.objects.filter(recipient=request.user,product__isnull=True).order_by("-pk")
+    records=AuditEvent.objects.select_related("actor","target").order_by("-pk")
     return render(request,"accounts/activity.html",{"records":Paginator(records,50).get_page(request.GET.get("page"))})
