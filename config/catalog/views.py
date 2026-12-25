@@ -43,7 +43,12 @@ class ProfileForm(forms.ModelForm):
 def manage(request, section="master", pk=None):
     if not request.user.is_authenticated or not request.user.is_superuser:
         return HttpResponseForbidden("Administrator access required.")
-    model, form_class = (VendorProfile,ProfileForm) if section == "vendors" else (Master,MasterForm)
+    if section == "vendors":
+        return redirect("manage_accounts")
+    if section != "master":
+        from django.http import Http404
+        raise Http404()
+    model, form_class = Master,MasterForm
     instance = get_object_or_404(model,pk=pk) if pk else None
     form = form_class(request.POST if request.method=="POST" else None,instance=instance)
     if request.method=="POST" and form.is_valid():
