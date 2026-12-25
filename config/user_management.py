@@ -1,4 +1,5 @@
 from django import forms
+from config.catalog.models import AuditEvent
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.contrib.auth.password_validation import validate_password
@@ -41,6 +42,7 @@ def accounts(request):
                 user.groups.add(Group.objects.get_or_create(name=data["role"])[0], Group.objects.get_or_create(name="Password change required")[0])
                 from config.catalog.notifications import notify_admin
                 notify_admin("Account created: "+user.username)
+                AuditEvent.objects.create(actor=request.user,target=user,action="account_created")
             return redirect("manage_accounts")
         except IntegrityError:
             form.add_error("username","Username already exists.")
@@ -62,6 +64,7 @@ def toggle_account(request, user_id):
             user.save(update_fields=["password"])
         from config.catalog.notifications import notify_admin
         notify_admin(("Account enabled: " if user.is_active else "Account disabled: ")+user.username)
+        AuditEvent.objects.create(actor=request.user,target=user,action="account_enabled" if user.is_active else "account_disabled")
     return redirect("manage_accounts")
 
 class ResetForm(forms.Form):
@@ -87,5 +90,6 @@ def reset_account(request, user_id):
                 user.groups.add(Group.objects.get_or_create(name="Password change required")[0])
                 from config.catalog.notifications import notify_admin
                 notify_admin("Password reset: "+user.username)
+                AuditEvent.objects.create(actor=request.user,target=user,action="password_reset")
                 return redirect("manage_accounts")
     return render(request,"accounts/reset.html",{"form":form,"target":user})
