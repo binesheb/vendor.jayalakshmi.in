@@ -6,7 +6,7 @@
 {% if user.is_superuser %}
 <h2>Administration</h2>
 <section class="modules" aria-label="Administration modules"><article class="module"><h3>Master data</h3><p>Categories, fabrics, designs, colours, showrooms and vendor profiles.</p><a class="action" href="{% url 'catalog_manage' 'master' %}">Manage master data</a></article>
-<article class="module"><h3>Vendors</h3><p>Manage vendor accounts and access.</p><a class="action" href="{% url 'manage_accounts' %}">Manage vendors</a></article>
+<article class="module"><h3>Vendors</h3><p>Manage vendor accounts and access.</p><a class="action" href="{% url 'manage_accounts' %}">Manage vendor accounts</a> <a class="action" href="{% url 'catalog_manage' 'vendors' %}">Manage vendor profiles</a></article>
 <article class="module"><h3>Product submissions</h3><p>Review submitted products and photos.</p><span class="status">Pending implementation</span></article>
 <article class="module"><h3>Purchase approvals</h3><p>Approve, reject, hold or request alternatives.</p><a class="action" href="{% url 'review_queue' %}">Review products</a></article>
 <article class="module"><h3>Showroom allocations</h3><p>Allocate approved quantities to showrooms.</p><span class="status">Pending implementation</span></article>
