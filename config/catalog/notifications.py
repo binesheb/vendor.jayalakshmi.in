@@ -4,6 +4,7 @@ from django.shortcuts import render, redirect
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe, require_POST
 from .models import Notification
+from config.vendor_access import visible_notifications
 
 def notify(user, message, product=None):
     Notification.objects.create(recipient=user,message=message,product=product)
@@ -24,7 +25,7 @@ def inbox(request):
         return redirect("login")
     from .review import allowed
     from django.core.paginator import Paginator
-    records=Notification.objects.filter(recipient=request.user).order_by("-pk")
+    records=visible_notifications(request.user).order_by("-pk")
     return render(request,"accounts/notifications.html",{"records":Paginator(records,30).get_page(request.GET.get("page")),"unread":records.filter(read=False).count(),"can_review":allowed(request.user)})
 
 @never_cache
@@ -32,5 +33,5 @@ def inbox(request):
 def mark_read(request):
     if not request.user.is_authenticated:
         return HttpResponseForbidden()
-    Notification.objects.filter(recipient=request.user,read=False).update(read=True)
+    visible_notifications(request.user).filter(read=False).update(read=True)
     return redirect("notifications")
