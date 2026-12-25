@@ -62,6 +62,8 @@ if "django.contrib.auth" in settings.INSTALLED_APPS:
 
     urlpatterns += [
         path("", workspace("vendor"), name="vendor_workspace"),
+        path("admin/accounts/<int:user_id>/toggle/", user_management.toggle_account, name="toggle_account"),
+        path("admin/accounts/<int:user_id>/reset/", user_management.reset_account, name="reset_account"),
         path("admin/accounts/", user_management.accounts, name="manage_accounts"),
         path("admin", workspace("admin"), name="admin_workspace"),
         path("admin/", workspace("admin")),
