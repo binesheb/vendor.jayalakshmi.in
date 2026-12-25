@@ -16,3 +16,9 @@ All entries OPEN unless objective evidence is recorded. No release authorized.
 | VP-010 | Medium | Procurement rules incomplete | Confirm PO and delivery requirements | Business decision | Approved specification and tests | OPEN | None | Workflow mismatch |
 
 Owner: unassigned unless explicitly designated. Use stable IDs, append dated evidence and reviewer identity; VERIFIED requires objective passing evidence. Keep PRD, code, migrations, tests and deployment documentation synchronized in each change.
+
+## Foundation evidence — 2026-12-25
+Operator reported successful Docker image build, network creation and healthy web container on port 3005. install.sh foundation smoke test passed on JSPL Linux server. Independent endpoint and CI checks remain pending. clean-install.sh and update.sh committed; operator reported resolving duplicate nested clone, but successful update health output not supplied. VP-005 remains OPEN for database-aware deployment.
+
+## Approved administrator milestone
+Initial account admin/admin, mandatory password change before dashboard access, Django password hashing, PostgreSQL persistence, logout and secure sessions. Bootstrap only on fresh database; updates must never reset passwords. Keep public access disabled until default credentials changed. Implement and test database-aware install, clean-install, update and recovery before release. VP-001 remains OPEN; authentication code not yet implemented.
