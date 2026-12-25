@@ -29,6 +29,34 @@ test -s "$backup/database.dump"
 test -s "$backup/archive.list"
 (cd "$backup" && sha256sum .env revision database.dump archive.list > SHA256SUMS && sha256sum -c SHA256SUMS)
 git merge --ff-only "$target"
+# Keep public interfaces closed; allow an explicitly selected private LAN address.
+read -r -p "Private LAN IP for direct access (blank keeps current binding): " lan_ip
+if [[ -n "$lan_ip" ]]; then
+  python3 - "$lan_ip" <<'PY'
+import ipaddress, pathlib, subprocess, json, os, tempfile, sys
+ip = ipaddress.IPv4Address(sys.argv[1])
+if not any(ip in ipaddress.IPv4Network(n) for n in ("10.0.0.0/8","172.16.0.0/12","192.168.0.0/16")):
+    raise SystemExit("Only private IPv4 addresses are permitted")
+interfaces = json.loads(subprocess.check_output(["ip","-j","address","show"]))
+if not any(a.get("local") == str(ip) for i in interfaces for a in i.get("addr_info", [])):
+    raise SystemExit("Address is not assigned to this server")
+p = pathlib.Path(".env")
+lines = p.read_text().splitlines()
+hosts = ["localhost","127.0.0.1","vendor.jayalakshmi.in"]
+for line in lines:
+    if line.startswith("DJANGO_ALLOWED_HOSTS="):
+        hosts.extend(line.split("=",1)[1].strip("'\\\"").split(","))
+hosts.append(str(ip))
+lines = [l for l in lines if not l.startswith(("BIND_ADDRESS=","DJANGO_ALLOWED_HOSTS="))]
+lines += ["BIND_ADDRESS="+str(ip), "DJANGO_ALLOWED_HOSTS="+",".join(dict.fromkeys(hosts))]
+fd, name = tempfile.mkstemp(dir=".", prefix=".env.tmp.")
+with os.fdopen(fd,"w") as out:
+    out.write("\n".join(lines)+"\n")
+os.replace(name,p)
+PY
+  export BIND_ADDRESS="$lan_ip"
+  unset DJANGO_ALLOWED_HOSTS
+fi
 "${compose[@]}" config --quiet
 "${compose[@]}" build web
 "${compose[@]}" run --rm --no-deps web python manage.py check
