@@ -28,3 +28,5 @@ The WebAuthn test constructs a synthetic software key and authenticator response
 
 ## Session revocation regression
 All authenticated sessions record the factor-state version, including password-only sessions on optional accounts. Removing the final optional factor invalidates older password-only and MFA-verified sessions on their next protected request; the initiating session remains current, and fresh optional password sign-in remains available. Legacy password-only sessions remain compatible with untouched version-zero accounts. This is covered by the regression suite; no additional schema migration is needed.
+
+SRM-020 extends session binding: pending password-bound MFA tickets are not active sessions; only complete successful authentication registers. Authenticated MFA enrollment/rotation preserves current session ID while updating key/version binding; factor removal updates binding; admin MFA reset revokes target's tracked and unseen legacy sessions. Existing version-based stale-session enforcement remains. See [Active sessions](ACTIVE-SESSIONS.md).

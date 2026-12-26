@@ -280,3 +280,25 @@ class ApprovalEvent(models.Model):
     action = models.CharField(max_length=16)
     reason = models.TextField(max_length=1000)
     created = models.DateTimeField(auto_now_add=True)
+
+
+class SessionControl(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    reject_legacy = models.BooleanField(default=False)
+
+
+class PortalSession(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="portal_sessions")
+    key_digest = models.CharField(max_length=64, unique=True, editable=False)
+    auth_digest = models.CharField(max_length=64, editable=False)
+    mfa_version = models.PositiveIntegerField(default=0)
+    browser = models.CharField(max_length=24)
+    device = models.CharField(max_length=24)
+    started = models.DateTimeField()
+    last_seen = models.DateTimeField()
+    expires = models.DateTimeField(db_index=True)
+    revoked = models.DateTimeField(null=True, blank=True)
+    ended_reason = models.CharField(max_length=32, blank=True)
+    class Meta:
+        indexes = [models.Index(fields=["user","revoked","-last_seen"], name="portal_session_user_active")]

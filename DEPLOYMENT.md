@@ -36,3 +36,6 @@ Migration 0019 adds empty incident/event tables and two ungranted capabilities. 
 
 ### SRM-019 maker-checker
 Migration 0020 introduces an empty approval register and immutable approval/event triggers; existing roles and scopes remain unchanged. Before rollout confirm at least two distinct active, MFA-enrolled superusers and a tested independent approval/incident recovery workflow. Protected changes fail closed with no eligible independent checker. Account disable remains the existing urgent containment control. See [Maker-checker](docs/MAKER-CHECKER.md). No CI or production deployment.
+
+### SRM-020 active sessions
+Migration 0021 adds empty session registry/control tables; existing authenticated sessions are not forcibly logged out and are adopted on next eligible protected request. Bulk revocation blocks unseen legacy sessions. Test actual HTTPS/MFA, multi-device revocation, key rotation, protected database restore and session retention policy before deployment; database restore can restore prior revocation state, requiring isolation and approved re-login procedure. See [Active sessions](docs/ACTIVE-SESSIONS.md). No CI or deployment.

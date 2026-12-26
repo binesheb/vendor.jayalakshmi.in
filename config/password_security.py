@@ -32,11 +32,13 @@ def remember_password(user):
         retained = list(PasswordHistory.objects.filter(user=user).order_by("-pk").values_list("pk", flat=True)[:HISTORY_RETENTION])
         PasswordHistory.objects.filter(user=user).exclude(pk__in=retained).delete()
 
-def reset_password(user, password):
+def reset_password(user, password, actor=None):
     validate_replacement(user, password)
     remember_password(user)
     user.set_password(password)
     user.save(update_fields=["password"])
+    from config.session_security import revoke_all
+    revoke_all(actor or user,user,reason="password_reset")
 
 class MaximumLengthValidator:
     def validate(self, password, user=None):
@@ -57,7 +59,7 @@ class SessionDeadlineMiddleware:
     def __call__(self, request):
         return self.get_response(request)
     def process_view(self, request, view_func, view_args, view_kwargs):
-        if not request.user.is_authenticated or request.resolver_match.view_name in {"health", "logout"}:
+        if not request.user.is_authenticated or request.resolver_match.view_name in {"health"}:
             return None
         now = int(time.time())
         # Legacy sessions are adopted once; their remaining cookie expiry is
@@ -69,7 +71,11 @@ class SessionDeadlineMiddleware:
             expiry = Session.objects.filter(session_key=request.session.session_key).values_list("expire_date", flat=True).first()
             remaining = min(settings.SESSION_COOKIE_AGE, int((expiry-timezone.now()).total_seconds())) if expiry else 0
             if remaining <= 0:
-                logout(request)
+                from config.session_security import end_current
+                try:
+                    end_current(request,"expired")
+                finally:
+                    logout(request)
                 return redirect("login")
             request.session[START] = now - (settings.SESSION_COOKIE_AGE - remaining)
             request.session[LAST] = now
@@ -79,7 +85,11 @@ class SessionDeadlineMiddleware:
                 not start <= last <= now or
                 now - start >= settings.SESSION_COOKIE_AGE or
                 now - last >= settings.PORTAL_SESSION_IDLE_SECONDS):
-            logout(request)
+            from config.session_security import end_current
+            try:
+                end_current(request,"expired")
+            finally:
+                logout(request)
             return redirect("login")
         # Second-resolution activity tracking avoids shortening the configured idle window.
         if now > last:

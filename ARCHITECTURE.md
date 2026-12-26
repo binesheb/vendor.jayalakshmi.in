@@ -86,3 +86,6 @@ Restricted SecurityIncident snapshot plus append-only IncidentEvent timeline. Ca
 
 ## SRM-019 controlled authorization changes
 ApprovalRequest stores immutable operation/proposal/baseline, maker, assigned checker and 24-hour expiration. PostgreSQL transaction advisory serialization and row locks protect exact snapshot validation and single terminal decision; ApprovalEvent append-only history and central audit share execution transaction. Existing role permission, membership and scope routes submit only; approved execution is allowlisted. See [Maker-checker](docs/MAKER-CHECKER.md).
+
+## SRM-020 session inventory and revocation
+PortalSession UUID bound to keyed digest of current server-side Django session key/auth hash and MFA version; SessionControl per-user transaction lock serializes registration/adoption and revocation, with reject_legacy tombstone after bulk. Registry middleware after existing deadline/MFA and before password-change authorization checks each protected authenticated request. Self password and MFA key rotations rebind current record; password reset/disable/admin MFA reset revoke target's sessions. Audit lifecycle transactions without raw session key. See [Active sessions](docs/ACTIVE-SESSIONS.md).

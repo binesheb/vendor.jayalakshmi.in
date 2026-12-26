@@ -243,6 +243,10 @@ def manage(request):
         if not mfa.enrolled(state):
             state.recovery_codes.all().delete()
         request.session[mfa.VERIFIED_KEY] = state.version
+        from config.session_security import rebind
+        if not rebind(request,user):
+            from django.contrib.auth import logout
+            logout(request)
         mfa.audit(user, "mfa_factor_removed")
         return redirect("mfa_manage")
 
@@ -289,6 +293,8 @@ def policy(request):
             state.passkeys.all().delete()
             state.recovery_codes.all().delete()
             mfa.reset_failures(state)
+            from config.session_security import revoke_all
+            revoke_all(request.user,user,reason="mfa_reset")
             mfa.audit(user, "mfa_admin_reset", actor=request.user)
         else:
             return HttpResponseForbidden()

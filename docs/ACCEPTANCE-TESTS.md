@@ -13,3 +13,5 @@ SRM-017: run private-document and existing regression suite, populated 0017→00
 SRM-018: run manual incident simulation and regression suite, populated migration and audit verification per [Security incidents](SECURITY-INCIDENTS.md). Owner must perform live tabletop escalation/recovery exercise, validate responsible officers, evidence storage, response targets and compliance-approved reporting procedure before production. No CI.
 
 SRM-019: run manual maker-checker and existing regressions, populated 0019→0020 migration and audit integrity verification per [Maker-checker](MAKER-CHECKER.md). Test independent real administrator MFA and account/role recovery/restore on staging before production. No CI.
+
+SRM-020: run session and existing regressions, populated 0020→0021 upgrade and ledger verification per [Active sessions](ACTIVE-SESSIONS.md); test real browsers/devices, session-key rotations, revocation under multiple workers, cookie policies, staging restore/re-login and retention before production. No CI.

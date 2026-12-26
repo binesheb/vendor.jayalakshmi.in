@@ -62,6 +62,12 @@ def change_password(request):
                     user = form.save()
                     user.groups.remove(*user.groups.filter(name="Password change required"))
                     update_session_auth_hash(request, user)
+                    from config.session_security import rebind, revoke_all, SESSION_ID
+                    current = request.session.get(SESSION_ID)
+                    if not rebind(request,user):
+                        logout(request)
+                        current = None
+                    revoke_all(user,user,except_id=current,reason="password_changed")
                     activity_audit.account(actor=user, target=user, action="password_changed")
                     return redirect("dashboard")
     else:
@@ -82,6 +88,10 @@ def dashboard(request):
 @login_required
 def sign_out(request):
     user = request.user
-    logout(request)
+    from config.session_security import end_current
+    try:
+        end_current(request,"logout")
+    finally:
+        logout(request)
     activity_audit.account(actor=user,target=user,action="logout")
     return redirect("login")

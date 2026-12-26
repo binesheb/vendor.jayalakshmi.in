@@ -73,7 +73,7 @@ def accounts(request):
                 edit_form=ResetForm(request.POST)
                 if edit_form.is_valid():
                     try:
-                        reset_password(target, edit_form.cleaned_data["password"])
+                        reset_password(target, edit_form.cleaned_data["password"], actor=request.user)
                     except forms.ValidationError as exc:
                         edit_form.add_error("password",exc)
                     else:
@@ -119,6 +119,8 @@ def toggle_account(request, user_id):
             remember_password(user)
             user.set_unusable_password()
             user.save(update_fields=["password"])
+            from config.session_security import revoke_all
+            revoke_all(request.user,user,reason="account_disabled")
         from config.catalog.notifications import notify_admin
         notify_admin(("Account enabled: " if user.is_active else "Account disabled: ")+user.username)
         activity_audit.account(actor=request.user,target=user,action="account_enabled" if user.is_active else "account_disabled")
@@ -140,7 +142,7 @@ def reset_account(request, user_id):
         with transaction.atomic():
             user = get_object_or_404(get_user_model().objects.select_for_update(), pk=user_id, is_superuser=False, is_staff=False)
             try:
-                reset_password(user, form.cleaned_data["password"])
+                reset_password(user, form.cleaned_data["password"], actor=request.user)
             except forms.ValidationError as exc:
                 form.add_error("password", exc)
             else:

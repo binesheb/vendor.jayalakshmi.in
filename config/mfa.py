@@ -87,6 +87,8 @@ def start_password_login(request, user):
     start_session(request)
     request.session[VERIFIED_KEY] = state.version if state else 0
     request.session[RECENT_KEY] = int(time.time())
+    from config.session_security import register_login
+    register_login(request,user)
     audit(user, "login_completed")
     return redirect("dashboard")
 
@@ -159,7 +161,8 @@ def complete(request, ticket, state, user):
     ticket.pending_totp = ""
     ticket.save(update_fields=["used", "challenge", "pending_totp"])
     reset_failures(state)
-    if not request.user.is_authenticated:
+    new_login = not request.user.is_authenticated
+    if new_login:
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         from config.password_security import start_session
         start_session(request)
@@ -168,6 +171,11 @@ def complete(request, ticket, state, user):
     request.session.pop(TICKET_KEY, None)
     request.session[VERIFIED_KEY] = state.version
     request.session[RECENT_KEY] = int(time.time())
+    from config.session_security import register_login, rebind
+    if new_login:
+        register_login(request,user)
+    elif not rebind(request,user):
+        logout(request)
     audit(user, "mfa_verified")
 
 def recent(request):
@@ -196,6 +204,10 @@ class MFAEnforcementMiddleware:
             not state or not enrolled(state) or request.session.get(VERIFIED_KEY) != version
         )
         if stale or incomplete:
-            logout(request)
+            from config.session_security import end_current
+            try:
+                end_current(request,"mfa_invalidated")
+            finally:
+                logout(request)
             return redirect("login")
         return None

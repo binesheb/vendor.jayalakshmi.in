@@ -44,6 +44,7 @@ def account_settings():
             "django.contrib.auth.middleware.AuthenticationMiddleware",
             "config.password_security.SessionDeadlineMiddleware",
             "config.mfa.MFAEnforcementMiddleware",
+            "config.session_security.SessionRegistryMiddleware",
             "config.account_middleware.PasswordChangeRequiredMiddleware",
             "django.contrib.messages.middleware.MessageMiddleware",
             "django.middleware.clickjacking.XFrameOptionsMiddleware",

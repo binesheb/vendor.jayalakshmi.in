@@ -24,3 +24,6 @@ python manage.py makemigrations --check --dry-run
 python manage.py test config.test_password_security config.test_mfa config.test_rbac config.test_org_scope config.test_vendor_isolation config.test_acceptance config.test_security config.test_audit config.test_catalog_security config.test_unified_vendor config.test_standard_masters --noinput
 ```
 Verify password reuse including disabled account reset; forced change and old session invalidation; idle and absolute deadlines; HTTP rejection; administrator reset denial without verification, preserved MFA and both reset paths. Browser/device, representative populated PostgreSQL 17 upgrade, operator recovery and release verification remain open. No CI or production deployment.
+
+## SRM-020 session registry extension
+Existing idle/absolute expiry and password history unchanged. Each completed login registers an opaque session identity and server-side binding; self password change rotates and rebinds current, revokes other tracked and unseen legacy sessions. Reset/disable revoke all. Check registry before protected view; next request after revocation denied even if cookie remains. See [Active sessions](ACTIVE-SESSIONS.md) for listing/revocation and migration behavior.
