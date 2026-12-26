@@ -83,3 +83,6 @@ Vendor-owned normalized PDF/JPEG bytes in PostgreSQL with immutable rows, SHA-25
 
 ## SRM-018 incident management architecture
 Restricted SecurityIncident snapshot plus append-only IncidentEvent timeline. Case version and row lock serialize assignment, severity, escalation, state changes, evidence/custody and deadline records; central audit commits with mutations, excluding sensitive narrative and evidence locators. Authorization uses explicit reader and manager capabilities with unrestricted organizational scope; state transitions are limited to current officer or superuser. See [Security incidents](docs/SECURITY-INCIDENTS.md).
+
+## SRM-019 controlled authorization changes
+ApprovalRequest stores immutable operation/proposal/baseline, maker, assigned checker and 24-hour expiration. PostgreSQL transaction advisory serialization and row locks protect exact snapshot validation and single terminal decision; ApprovalEvent append-only history and central audit share execution transaction. Existing role permission, membership and scope routes submit only; approved execution is allowlisted. See [Maker-checker](docs/MAKER-CHECKER.md).

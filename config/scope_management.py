@@ -22,7 +22,9 @@ class DepartmentForm(forms.ModelForm):
 @never_cache
 @require_http_methods(["GET","POST"])
 def scopes(request):
-    if not request.user.is_authenticated or not request.user.is_active or not request.user.is_superuser:
+    from config.approvals import administrator
+    from config.approval_views import MakerForm, request_change
+    if not request.is_secure() or not administrator(request.user):
         return HttpResponseForbidden()
     department=request.POST.get("operation")=="department"
     form=ScopeForm(request.POST if request.method=="POST" and not department else None)
@@ -35,12 +37,7 @@ def scopes(request):
                 return redirect("manage_scopes")
             if not department and form.is_valid():
                 data=form.cleaned_data
-                user=get_object_or_404(get_user_model().objects.select_for_update(),pk=data["user"].pk,is_superuser=False,is_staff=False)
-                if user.groups.filter(name="Vendor").exists():
-                    return HttpResponseForbidden()
-                scope,_=OrganizationalScope.objects.update_or_create(user=user,defaults={"unrestricted":data["unrestricted"]})
-                scope.showrooms.set(data["showrooms"])
-                scope.departments.set(data["departments"])
-                activity_audit.account(actor=request.user,target=user,action="organizational_scope_changed")
-                return redirect("manage_scopes")
-    return render(request,"accounts/scopes.html",{"form":form,"dept":dept,"scopes":OrganizationalScope.objects.select_related("user").prefetch_related("showrooms","departments")})
+                return request_change(request,"scope",{"user_id":data["user"].pk,"unrestricted":data["unrestricted"],
+                    "showrooms":list(data["showrooms"].order_by("pk").values("id","name")),
+                    "departments":list(data["departments"].order_by("pk").values("id","name"))})
+    return render(request,"accounts/scopes.html",{"form":form,"dept":dept,"maker":MakerForm(request.user),"scopes":OrganizationalScope.objects.select_related("user").prefetch_related("showrooms","departments")})

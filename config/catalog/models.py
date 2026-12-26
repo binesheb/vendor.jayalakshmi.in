@@ -244,3 +244,39 @@ class IncidentEvent(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["incident","-created"], name="incident_event_created")]
+
+
+class ApprovalRequest(models.Model):
+    OPERATIONS = [("role_permissions","Role permissions"),("role_assignment","Role assignment"),("scope","Organizational scope")]
+    STATES = [("pending","Pending"),("executed","Approved and executed"),("rejected","Rejected"),("cancelled","Cancelled")]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    operation = models.CharField(max_length=24, choices=OPERATIONS)
+    proposal = models.JSONField()
+    before = models.JSONField()
+    maker = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="made_approvals")
+    checker = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="assigned_approvals")
+    created = models.DateTimeField(auto_now_add=True)
+    expires = models.DateTimeField()
+    status = models.CharField(max_length=12, choices=STATES, default="pending")
+    decided = models.DateTimeField(null=True, blank=True)
+    decided_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="decided_approvals")
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=~models.Q(maker=models.F("checker")),name="approval_independent_checker"),
+            models.CheckConstraint(condition=models.Q(operation__in=["role_permissions","role_assignment","scope"]),name="approval_valid_operation"),
+            models.CheckConstraint(condition=models.Q(expires__gt=models.F("created")),name="approval_positive_lifetime"),
+            models.CheckConstraint(condition=(
+                models.Q(status="pending",decided__isnull=True,decided_by__isnull=True)
+                | models.Q(status__in=["executed","rejected"],decided__isnull=False,decided_by__isnull=False,decided_by=models.F("checker"))
+                | models.Q(status="cancelled",decided__isnull=False,decided_by__isnull=False,decided_by=models.F("maker"))),name="approval_decision_actor"),
+        ]
+        indexes = [models.Index(fields=["status","-created"],name="approval_status_created")]
+
+
+class ApprovalEvent(models.Model):
+    approval = models.ForeignKey(ApprovalRequest, on_delete=models.PROTECT, related_name="history")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    action = models.CharField(max_length=16)
+    reason = models.TextField(max_length=1000)
+    created = models.DateTimeField(auto_now_add=True)

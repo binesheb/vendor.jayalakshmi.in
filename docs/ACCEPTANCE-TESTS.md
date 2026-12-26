@@ -11,3 +11,5 @@ SRM-016: run manual API credential and existing regression suite, plus populated
 SRM-017: run private-document and existing regression suite, populated 0017→0018 upgrade and audit verification per [Private documents](PRIVATE-DOCUMENTS.md). Test actual HTTPS/proxy, file/body limits, PDF/image worker dependency and sandbox/malware policy, backups, retention and mobile upload quality before deployment. No CI.
 
 SRM-018: run manual incident simulation and regression suite, populated migration and audit verification per [Security incidents](SECURITY-INCIDENTS.md). Owner must perform live tabletop escalation/recovery exercise, validate responsible officers, evidence storage, response targets and compliance-approved reporting procedure before production. No CI.
+
+SRM-019: run manual maker-checker and existing regressions, populated 0019→0020 migration and audit integrity verification per [Maker-checker](MAKER-CHECKER.md). Test independent real administrator MFA and account/role recovery/restore on staging before production. No CI.

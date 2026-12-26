@@ -33,3 +33,6 @@ Migration 0018 adds an empty protected document table and a new ungranted docume
 
 ### SRM-018 incident register
 Migration 0019 adds empty incident/event tables and two ungranted capabilities. Set configurable internal response targets only after owner review; defaults are 15/60/240/1440 minutes for critical/high/medium/low. See [Security incidents](docs/SECURITY-INCIDENTS.md). Production operator drill, legal deadline review, evidence custody, protected backups, notification procedure and MFA role policy validation remain gates. No production deployment or CI.
+
+### SRM-019 maker-checker
+Migration 0020 introduces an empty approval register and immutable approval/event triggers; existing roles and scopes remain unchanged. Before rollout confirm at least two distinct active, MFA-enrolled superusers and a tested independent approval/incident recovery workflow. Protected changes fail closed with no eligible independent checker. Account disable remains the existing urgent containment control. See [Maker-checker](docs/MAKER-CHECKER.md). No CI or production deployment.

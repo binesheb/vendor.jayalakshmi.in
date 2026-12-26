@@ -23,7 +23,7 @@ def health(request):
 urlpatterns = [path("health/", health, name="health")]
 
 if "django.contrib.auth" in settings.INSTALLED_APPS:
-    from config import account_views, user_management, role_management, scope_management, mfa_views, api_credentials, api_management
+    from config import account_views, user_management, role_management, scope_management, mfa_views, api_credentials, api_management, approval_views
     from config.rbac import internal
     from config.catalog import views as catalog_views, products, review, allocation, notifications, reports, documents, incidents
 
@@ -63,6 +63,8 @@ if "django.contrib.auth" in settings.INSTALLED_APPS:
                          "vendor": "vendor_workspace"}[role])
 
     urlpatterns += [
+        path("admin/approvals/", approval_views.queue, name="approval_queue"),
+        path("admin/approvals/<uuid:pk>/", approval_views.detail, name="approval_detail"),
         path("security/incidents/", incidents.register, name="incident_register"),
         path("security/incidents/<uuid:pk>/", incidents.detail, name="incident_detail"),
         path("documents/", documents.documents, name="private_documents"),
