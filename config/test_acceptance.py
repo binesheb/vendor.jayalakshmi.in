@@ -1,3 +1,4 @@
+from config.test_mfa import force_mfa_login
 """Run only against Django's disposable test database."""
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -25,7 +26,13 @@ class AccountAcceptanceTests(TestCase):
     def test_login_and_mandatory_password_change(self):
         response = self.client.post(reverse("login"), {
             "username": self.user.username, "password": self.password}, secure=True)
-        self.assertEqual(response.status_code, 302)
+        self.assertRedirects(response, reverse("mfa_challenge"), fetch_redirect_response=False)
+        from config import mfa
+        from config.catalog.models import MFATicket
+        import pyotp
+        self.client.post(reverse("mfa_challenge"), {"action":"totp_setup"}, secure=True)
+        ticket = MFATicket.objects.get(pk=self.client.session[mfa.TICKET_KEY])
+        self.client.post(reverse("mfa_challenge"), {"action":"totp_enroll","code":pyotp.TOTP(mfa.decrypt_secret(ticket.pending_totp)).now()}, secure=True)
         self.assertRedirects(self.client.get(reverse("dashboard"), secure=True),
                              reverse("change_password"), fetch_redirect_response=False)
         replacement = "Replacement-test-only!942"
@@ -39,7 +46,7 @@ class AccountAcceptanceTests(TestCase):
         self.assertEqual(self.client.get(reverse("dashboard"), secure=True, follow=True).status_code, 200)
 
     def test_invalid_password_preserves_restriction(self):
-        self.client.force_login(self.user)
+        force_mfa_login(self.client, self.user)
         self.client.post(reverse("change_password"), {
             "old_password": self.password, "new_password1": "123",
             "new_password2": "123"}, secure=True)
@@ -48,7 +55,7 @@ class AccountAcceptanceTests(TestCase):
         self.assertTrue(self.user.groups.filter(pk=self.group.pk).exists())
 
     def test_logout_requires_post(self):
-        self.client.force_login(self.user)
+        force_mfa_login(self.client, self.user)
         self.assertEqual(self.client.get(reverse("logout"), secure=True).status_code, 405)
         self.assertEqual(self.client.post(reverse("logout"), secure=True).status_code, 302)
         self.assertNotIn("_auth_user_id", self.client.session)

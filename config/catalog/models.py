@@ -96,3 +96,43 @@ class OrganizationalScope(models.Model):
     unrestricted=models.BooleanField(default=False)
     showrooms=models.ManyToManyField(Master,blank=True)
     departments=models.ManyToManyField(Department,blank=True)
+
+class MFAState(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    totp_secret = models.TextField(blank=True)  # encrypted, never displayed after enrollment
+    last_totp_step = models.BigIntegerField(default=-1)
+    version = models.PositiveIntegerField(default=0)
+    force_enrollment = models.BooleanField(default=False)
+    failures = models.PositiveIntegerField(default=0)
+    retry_after = models.DateTimeField(null=True, blank=True)
+
+class MFAPasskey(models.Model):
+    state = models.ForeignKey(MFAState, on_delete=models.CASCADE, related_name="passkeys")
+    credential_hash = models.CharField(max_length=64, unique=True)
+    credential_id = models.BinaryField()
+    public_key = models.BinaryField()
+    sign_count = models.PositiveBigIntegerField(default=0)
+    label = models.CharField(max_length=80)
+    created = models.DateTimeField(auto_now_add=True)
+
+class MFARecoveryCode(models.Model):
+    state = models.ForeignKey(MFAState, on_delete=models.CASCADE, related_name="recovery_codes")
+    digest = models.CharField(max_length=64)
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["state", "digest"], name="mfa_unique_recovery_digest")]
+
+class MFARolePolicy(models.Model):
+    group = models.OneToOneField("auth.Group", on_delete=models.CASCADE)
+    required = models.BooleanField(default=True)
+
+class MFATicket(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    state = models.ForeignKey(MFAState, on_delete=models.CASCADE)
+    session_key_digest = models.CharField(max_length=64)
+    auth_hash = models.CharField(max_length=128)
+    version = models.PositiveIntegerField()
+    expires = models.DateTimeField(db_index=True)
+    used = models.BooleanField(default=False)
+    challenge = models.BinaryField(null=True)
+    challenge_kind = models.CharField(max_length=16, blank=True)
+    pending_totp = models.TextField(blank=True)

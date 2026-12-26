@@ -45,8 +45,8 @@ def sign_in(request):
         return response
     form = AuthenticationForm(request, data=request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        login(request, form.get_user())
-        return redirect("dashboard")
+        from config.mfa import start_password_login
+        return start_password_login(request, form.get_user())
     return render(request, "accounts/form.html", {"form": form, "title": "Sign in"})
 
 @never_cache

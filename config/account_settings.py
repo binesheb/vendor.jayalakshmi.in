@@ -14,6 +14,7 @@ def account_settings():
             "django.middleware.common.CommonMiddleware",
             "django.middleware.csrf.CsrfViewMiddleware",
             "django.contrib.auth.middleware.AuthenticationMiddleware",
+            "config.mfa.MFAEnforcementMiddleware",
             "config.account_middleware.PasswordChangeRequiredMiddleware",
             "django.contrib.messages.middleware.MessageMiddleware",
             "django.middleware.clickjacking.XFrameOptionsMiddleware",

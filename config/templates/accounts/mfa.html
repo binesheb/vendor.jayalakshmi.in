@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multi-factor authentication | Jayalakshmi Vendor Portal</title>
+<meta name="theme-color" content="#681d32"><style>{% include "accounts/theme.css.html" %}</style></head>
+<body class="auth"><main class="auth-shell"><div class="brand"><div class="mark" aria-hidden="true">J</div><div><div class="eyebrow">JAYALAKSHMI SILKS</div><p class="brand-subtitle">Vendor Portal</p></div></div><section class="auth-card">
+<h1>Multi-factor authentication</h1>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if codes %}<h2>Recovery codes</h2><p>Save these privately now. Each can be used once; they cannot be displayed again.</p><ul>{% for code in codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul><a class="action" href="{% url 'dashboard' %}">Continue</a>
+{% elif challenge %}
+<p>{% if enrolled %}Verify an enrolled factor or use a recovery code.{% else %}Enroll a factor before accessing your account.{% endif %}</p>
+{% if has_totp %}<form method="post">{% csrf_token %}<label>Authenticator code <input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6"></label><button name="action" value="totp">Verify</button></form>{% endif %}
+{% if has_passkey %}<button type="button" id="authenticate">Verify passkey</button>{% endif %}
+{% if enrolled %}<form method="post">{% csrf_token %}<label>Recovery code <input name="code" autocomplete="off" required maxlength="20"></label><button name="action" value="recovery">Use recovery code</button></form>{% endif %}
+{% if can_enroll %}<h2>Enroll a factor</h2>
+{% if not has_totp %}
+{% if secret %}<p>Enter the following setup key in your authenticator app (time-based, six digits, 30 seconds):</p><p><code>{{ secret }}</code></p><form method="post">{% csrf_token %}<label>Authenticator code <input name="code" inputmode="numeric" autocomplete="one-time-code" required maxlength="6"></label><button name="action" value="totp_enroll">Confirm enrollment</button></form>
+{% else %}<form method="post">{% csrf_token %}<button name="action" value="totp_setup">Set up authenticator</button></form>{% endif %}{% endif %}
+<button type="button" id="register">Register passkey</button>{% endif %}
+<form id="csrf-form">{% csrf_token %}</form><p id="passkey-error" role="alert"></p><div id="recovery-output"></div>
+<a href="{% url 'login' %}">Return to sign in</a>
+<script>
+(() => {
+  "use strict";
+  const token = document.querySelector("#csrf-form input").value;
+  const error = document.getElementById("passkey-error");
+  const base = "{% url 'mfa_passkey_options' 'KIND' %}";
+  const verify = "{% url 'mfa_passkey_verify' 'KIND' %}";
+  function bytes(s) { return Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")), c=>c.charCodeAt(0)); }
+  function b64(b) { return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+  async function post(url, body) {
+    const r = await fetch(url, {method:"POST", credentials:"same-origin", headers:{"X-CSRFToken":token,"Content-Type":"application/json"}, body:JSON.stringify(body)});
+    if (!r.ok) throw Error("Passkey request failed.");
+    return r.json();
+  }
+  async function run(kind) {
+    error.textContent = "";
+    try {
+      if (!window.PublicKeyCredential || !navigator.credentials) throw Error("Passkeys are not supported by this browser.");
+      const options = await post(base.replace("KIND",kind),{});
+      options.challenge = bytes(options.challenge);
+      if (options.user) options.user.id = bytes(options.user.id);
+      for (const key of ["allowCredentials","excludeCredentials"]) if (options[key]) for (const item of options[key]) item.id = bytes(item.id);
+      const c = kind === "register" ? await navigator.credentials.create({publicKey:options}) : await navigator.credentials.get({publicKey:options});
+      if (!c) throw Error("Passkey cancelled.");
+      const response = {};
+      for (const key of ["clientDataJSON","attestationObject","authenticatorData","signature","userHandle"]) if (c.response[key]) response[key] = b64(c.response[key]);
+      if (typeof c.response.getTransports === "function") response.transports = c.response.getTransports();
+      const result = await post(verify.replace("KIND",kind),{id:c.id,rawId:b64(c.rawId),type:c.type,response,clientExtensionResults:c.getClientExtensionResults()});
+      if (result.codes) {
+        document.querySelector(".auth-card").replaceChildren();
+        const card = document.querySelector(".auth-card");
+        const h = document.createElement("h2"); h.textContent = "Save your one-time recovery codes"; card.append(h);
+        const list = document.createElement("ul");
+        for (const code of result.codes) { const li=document.createElement("li"); li.textContent=code; list.append(li); } card.append(list);
+        const link=document.createElement("a"); link.href="{% url 'dashboard' %}"; link.textContent="Continue"; card.append(link);
+      } else window.location.assign("{% url 'dashboard' %}");
+    } catch (e) { error.textContent = "Passkey operation failed or was cancelled. Use your authenticator or try again."; }
+  }
+  for (const kind of ["register","authenticate"]) document.getElementById(kind)?.addEventListener("click",()=>run(kind));
+})();
+</script>
+{% elif manage %}
+<p>{% if required %}MFA is required for your role.{% else %}MFA is optional until you enroll a factor.{% endif %} To change factors, sign in again if your recent verification has expired.</p>
+<form method="post">{% csrf_token %}<label>Confirm current password <input type="password" name="password" required></label><button name="action" value="add">Add a factor</button>{% if state.totp_secret %}<button name="action" value="remove_totp">Remove authenticator</button>{% endif %}<button name="action" value="regenerate">Regenerate recovery codes</button></form>
+{% for factor in state.passkeys.all %}<form method="post">{% csrf_token %}<p>{{ factor.label }} · {{ factor.created }}</p><input type="hidden" name="factor" value="{{ factor.pk }}"><label>Confirm current password <input type="password" name="password" required></label><button name="action" value="remove_passkey">Remove passkey</button></form>{% endfor %}
+<a href="{% url 'dashboard' %}">Back to dashboard</a>
+{% elif policy %}
+<p>Superusers and staff always require MFA. Set optional or mandatory MFA for other roles. Removing a role requirement does not remove an already-enrolled factor.</p>
+<form method="post">{% csrf_token %}<label>Role <select name="group" required>{% for group, mandatory in groups %}<option value="{{ group.pk }}">{{ group.name }} ({% if mandatory %}required{% else %}optional{% endif %})</option>{% endfor %}</select></label><label>Policy <select name="required"><option value="yes">Required</option><option value="no">Optional</option></select></label><label>Confirm password <input type="password" name="password" required></label><button name="action" value="policy">Save role policy</button></form>
+<h2>Assisted recovery</h2><p>Confirm identity using the company recovery procedure before resetting. Reset revokes all factors, recovery codes and verified sessions; the user must enroll again.</p><form method="post">{% csrf_token %}<label>Account <select name="user" required>{% for account in users %}<option value="{{ account.pk }}">{{ account.username }}</option>{% endfor %}</select></label><label>Confirm password <input type="password" name="password" required></label><label><input type="checkbox" name="identity_confirmed" value="yes" required>Identity verified outside the portal</label><button name="action" value="reset">Reset MFA and require reenrollment</button></form>
+<a href="{% url 'dashboard' %}">Back to dashboard</a>
+{% else %}<a href="{% url 'login' %}">Sign in again</a>{% endif %}
+</section><footer class="footer-note">Jayalakshmi Silks · Vendor Portal</footer></main></body></html>

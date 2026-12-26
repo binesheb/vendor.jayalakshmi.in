@@ -1,3 +1,4 @@
+from config.test_mfa import force_mfa_login
 from django.test import TestCase
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -11,7 +12,7 @@ class ScopeTests(TestCase):
         self.scope=OrganizationalScope.objects.create(user=self.user)
         self.scope.showrooms.add(Master.objects.filter(kind="showroom").first() or Master.objects.create(kind="showroom",name="Test showroom",code="TEST"))
         self.scope.departments.add(Department.objects.create(name="Purchase"))
-        self.client.force_login(self.user)
+        force_mfa_login(self.client, self.user)
     def test_restricted_global_routes(self):
         for name in ("reports","review_queue","admin_activity","manage_scopes"):
             self.assertEqual(self.client.get(reverse(name)).status_code,403)
