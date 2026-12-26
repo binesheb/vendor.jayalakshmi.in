@@ -185,3 +185,21 @@ class APICredential(models.Model):
             models.CheckConstraint(condition=(models.Q(revoked__isnull=True, revoked_by__isnull=True) |
                 models.Q(revoked__isnull=False, revoked_by__isnull=False)), name="api_credential_revocation_pair"),
         ]
+
+
+class PrivateDocument(models.Model):
+    """A passive, normalized copy, never a publicly served media file."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    vendor = models.ForeignKey(VendorProfile, on_delete=models.PROTECT, related_name="private_documents")
+    uploaded_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    title = models.CharField(max_length=120)
+    media_type = models.CharField(max_length=32, choices=[("application/pdf", "PDF"), ("image/jpeg", "JPEG")])
+    size = models.PositiveIntegerField()
+    sha256 = models.CharField(max_length=64, editable=False)
+    content = models.BinaryField(editable=False)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(size__gt=0, size__lte=12*1024*1024), name="private_document_size_limit"),
+                       models.CheckConstraint(condition=models.Q(media_type__in=["application/pdf", "image/jpeg"]), name="private_document_media_type")]
+        indexes = [models.Index(fields=["vendor", "-created"], name="private_doc_vendor_created")]

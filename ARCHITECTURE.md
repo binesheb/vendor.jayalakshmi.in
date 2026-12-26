@@ -77,3 +77,6 @@ One PostgreSQL audit ledger and serialized head, with canonical HMAC-SHA256 chai
 
 ## SRM-016 API credential architecture
 Dedicated APICredential table and bearer-only scope guard (no Django session login). Tokens contain a UUID and 256 random secret bits; digest verification uses constant-time comparison. Superuser issuance/revocation requires recent MFA and password confirmation, transactional audit, and explicit allowlisted scopes. Identity and service-status endpoints only; no business resource APIs. Re-evaluate internal owner and organization on every request. See [API credentials](docs/API-CREDENTIALS.md).
+
+## SRM-017 private document architecture
+Vendor-owned normalized PDF/JPEG bytes in PostgreSQL with immutable rows, SHA-256 integrity and explicit access control; separate upload/list/download endpoints do not expose media publicly. A resource-limited child process rasterizes PDF and re-encodes images, without the application secret environment. Only active vendor owners upload; explicit document-read capability plus unrestricted organizational scope or active superuser permits internal read. Audit before download and atomically with upload; per-vendor quotas serialized under vendor row lock. See [Private documents](docs/PRIVATE-DOCUMENTS.md).

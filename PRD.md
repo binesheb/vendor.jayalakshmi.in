@@ -68,3 +68,6 @@ Maintain a permission-gated, append-only security and business activity ledger. 
 
 ## SRM-016 approved API credential foundation
 Authorized superusers with recent MFA and password confirmation issue and revoke expiring, individually scoped bearer credentials for eligible internal account owners. Random 256-bit secrets are displayed once and stored only as digests; never return secrets in listing or audit. Enforce HTTPS, current owner eligibility, expiration, revocation and explicit endpoint scope. Identity and service-status endpoints prove enforcement; business APIs remain separate approvals. See [API credentials](docs/API-CREDENTIALS.md).
+
+## SRM-017 approved private document foundation
+Active vendors upload and retrieve their own private document copies. Authorized internal readers require explicit document read RBAC plus unrestricted organization scope (or active superuser); no automatic Purchase grant. Accept bounded PDF, JPEG and PNG only; store normalized passive copies in PostgreSQL, not public media. Use authenticated HTTPS attachment download, integrity checks, quotas and audit of upload/list/download authorization. Document verification, expiry, agreements and preservation of digitally signed originals remain separately governed. See [Private documents](docs/PRIVATE-DOCUMENTS.md).

@@ -22,3 +22,5 @@ Proposed /api/v1 resources; endpoint paths finalised when each SRM API item is a
 
 ## SRM-016 credential foundation — implemented
 Current bearer-only endpoints: GET `/api/v1/identity/` (`identity:read`, self credential metadata only) and GET `/api/v1/status/` (`service:read`, authenticated service status). HTTPS required, expiry and revocation enforced, current eligible owner verified, unknown and missing scopes denied; no browser session authentication. No business data API is implemented by SRM-016. See [API credentials](API-CREDENTIALS.md) for full contract, credential lifecycle and acceptance evidence. All earlier endpoint outlines remain proposed.
+
+SRM-017 provides only authenticated browser document routes; the SRM-016 bearer scopes do not grant private-document access. Any future document API requires separately approved scoped object access and validation.

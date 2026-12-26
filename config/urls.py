@@ -25,7 +25,7 @@ urlpatterns = [path("health/", health, name="health")]
 if "django.contrib.auth" in settings.INSTALLED_APPS:
     from config import account_views, user_management, role_management, scope_management, mfa_views, api_credentials, api_management
     from config.rbac import internal
-    from config.catalog import views as catalog_views, products, review, allocation, notifications, reports
+    from config.catalog import views as catalog_views, products, review, allocation, notifications, reports, documents
 
     from django.shortcuts import redirect, render
     from django.contrib.auth import logout
@@ -63,6 +63,8 @@ if "django.contrib.auth" in settings.INSTALLED_APPS:
                          "vendor": "vendor_workspace"}[role])
 
     urlpatterns += [
+        path("documents/", documents.documents, name="private_documents"),
+        path("documents/<uuid:pk>/download/", documents.download, name="private_document_download"),
         path("admin/api-credentials/", api_management.credentials, name="api_credentials"),
         path("api/v1/identity/", api_credentials.identity, name="api_identity"),
         path("api/v1/status/", api_credentials.status, name="api_status"),

@@ -27,3 +27,6 @@ Migration 0016 backfills existing account, login, decision and allocation histor
 
 ### SRM-016 API credentials
 Migration 0017 adds an empty credential table and preserves prior authentication/ledger data. No default API credentials. See [API credentials](docs/API-CREDENTIALS.md) for manual tests and HTTPS, proxy header/log redaction, perimeter rate limits, secret custody, revocation and recovery gates. Do not downgrade or deploy without approval.
+
+### SRM-017 private document storage
+Migration 0018 adds an empty protected document table and a new ungranted document-read capability. PDFium and Pillow are used in a resource-bounded child process on Linux. Before deployment, test dependency security, parser isolation, malware policy, reverse-proxy body/rate limits, HTTPS, backup encryption, disk quota, restore/revocation/retention and representative documents. See [Private documents](docs/PRIVATE-DOCUMENTS.md). No CI or production deployment by SRM-017.

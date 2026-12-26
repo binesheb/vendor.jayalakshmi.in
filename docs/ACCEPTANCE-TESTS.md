@@ -7,3 +7,5 @@ SRM-014: use [LOGIN-ABUSE.md](LOGIN-ABUSE.md) for the manual PostgreSQL concurre
 SRM-015: run the manual PostgreSQL test suite and integrity/upgrade checklist in [AUDIT-TRAIL.md](AUDIT-TRAIL.md); preserve independently retained checkpoint and verify after restore. Production key/retention/restore and workload qualifications remain gates. No CI.
 
 SRM-016: run manual API credential and existing regression suite, plus populated migration and audit verification per [API credentials](API-CREDENTIALS.md). Verify real Mailcow HTTPS, Authorization header redaction/forwarding, secret custody, network controls and restore/revocation procedure before deployment. No CI.
+
+SRM-017: run private-document and existing regression suite, populated 0017→0018 upgrade and audit verification per [Private documents](PRIVATE-DOCUMENTS.md). Test actual HTTPS/proxy, file/body limits, PDF/image worker dependency and sandbox/malware policy, backups, retention and mobile upload quality before deployment. No CI.

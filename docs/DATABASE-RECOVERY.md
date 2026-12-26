@@ -30,3 +30,5 @@ Keep external access blocked and stop application writes. Preserve the failed da
 - No public access until the operator approves these gates.
 
 Status: procedures documented; execution and evidence pending.
+
+SRM-017 private document copies are in the PostgreSQL backup, not a separate public media directory. Treat every database export as containing sensitive document data; secure off-host encryption, restricted access and approved retention/restore drill are release gates. Verify restored document checksums and independent ledger checkpoints, and verify owner/reader access before reopening. No downgrade migration or destructive clean-install to recover documents.
