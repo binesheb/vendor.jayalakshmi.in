@@ -30,3 +30,6 @@ Migration 0017 adds an empty credential table and preserves prior authentication
 
 ### SRM-017 private document storage
 Migration 0018 adds an empty protected document table and a new ungranted document-read capability. PDFium and Pillow are used in a resource-bounded child process on Linux. Before deployment, test dependency security, parser isolation, malware policy, reverse-proxy body/rate limits, HTTPS, backup encryption, disk quota, restore/revocation/retention and representative documents. See [Private documents](docs/PRIVATE-DOCUMENTS.md). No CI or production deployment by SRM-017.
+
+### SRM-018 incident register
+Migration 0019 adds empty incident/event tables and two ungranted capabilities. Set configurable internal response targets only after owner review; defaults are 15/60/240/1440 minutes for critical/high/medium/low. See [Security incidents](docs/SECURITY-INCIDENTS.md). Production operator drill, legal deadline review, evidence custody, protected backups, notification procedure and MFA role policy validation remain gates. No production deployment or CI.

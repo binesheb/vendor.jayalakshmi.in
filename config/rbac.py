@@ -1,7 +1,7 @@
 """Explicit application capabilities; vendor boundary is never grantable."""
 from django.contrib.auth.models import Group, Permission
 from django.contrib.contenttypes.models import ContentType
-CAPABILITIES = ("review_read","review_decide","allocation_read","allocation_write","reports_read","audit_read","masters_manage","documents_read")
+CAPABILITIES = ("review_read","review_decide","allocation_read","allocation_write","reports_read","audit_read","masters_manage","documents_read","incidents_read","incidents_manage")
 def permitted(user, capability):
     if capability not in CAPABILITIES or not user.is_authenticated or not user.is_active:
         return False

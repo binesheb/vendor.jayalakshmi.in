@@ -80,3 +80,6 @@ Dedicated APICredential table and bearer-only scope guard (no Django session log
 
 ## SRM-017 private document architecture
 Vendor-owned normalized PDF/JPEG bytes in PostgreSQL with immutable rows, SHA-256 integrity and explicit access control; separate upload/list/download endpoints do not expose media publicly. A resource-limited child process rasterizes PDF and re-encodes images, without the application secret environment. Only active vendor owners upload; explicit document-read capability plus unrestricted organizational scope or active superuser permits internal read. Audit before download and atomically with upload; per-vendor quotas serialized under vendor row lock. See [Private documents](docs/PRIVATE-DOCUMENTS.md).
+
+## SRM-018 incident management architecture
+Restricted SecurityIncident snapshot plus append-only IncidentEvent timeline. Case version and row lock serialize assignment, severity, escalation, state changes, evidence/custody and deadline records; central audit commits with mutations, excluding sensitive narrative and evidence locators. Authorization uses explicit reader and manager capabilities with unrestricted organizational scope; state transitions are limited to current officer or superuser. See [Security incidents](docs/SECURITY-INCIDENTS.md).

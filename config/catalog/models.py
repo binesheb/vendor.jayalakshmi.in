@@ -203,3 +203,44 @@ class PrivateDocument(models.Model):
         constraints = [models.CheckConstraint(condition=models.Q(size__gt=0, size__lte=12*1024*1024), name="private_document_size_limit"),
                        models.CheckConstraint(condition=models.Q(media_type__in=["application/pdf", "image/jpeg"]), name="private_document_media_type")]
         indexes = [models.Index(fields=["vendor", "-created"], name="private_doc_vendor_created")]
+
+
+class SecurityIncident(models.Model):
+    SEVERITIES = [(x, x.title()) for x in ("critical", "high", "medium", "low")]
+    STATES = [(x, x.title()) for x in ("reported", "investigating", "contained", "recovered", "closed")]
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    title = models.CharField(max_length=120)
+    summary = models.TextField(max_length=2000)
+    severity = models.CharField(max_length=12, choices=SEVERITIES)
+    state = models.CharField(max_length=16, choices=STATES, default="reported")
+    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="reported_incidents")
+    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="assigned_incidents")
+    created = models.DateTimeField(auto_now_add=True)
+    response_due = models.DateTimeField(db_index=True)
+    acknowledged = models.DateTimeField(null=True, blank=True)
+    escalation_count = models.PositiveIntegerField(default=0)
+    version = models.PositiveIntegerField(default=0)
+
+    @property
+    def response_late(self):
+        from django.utils import timezone
+        return (self.acknowledged or timezone.now()) > self.response_due
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(severity__in=["critical","high","medium","low"]), name="incident_valid_severity"),
+            models.CheckConstraint(condition=models.Q(state__in=["reported","investigating","contained","recovered","closed"]), name="incident_valid_state"),
+        ]
+
+
+class IncidentEvent(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    incident = models.ForeignKey(SecurityIncident, on_delete=models.PROTECT, related_name="events")
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
+    kind = models.CharField(max_length=32)
+    note = models.TextField(max_length=2000)
+    details = models.JSONField(default=dict)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["incident","-created"], name="incident_event_created")]

@@ -26,7 +26,12 @@ def account_settings():
     audit_key = os.environ.get("PORTAL_AUDIT_KEY", os.environ["DJANGO_SECRET_KEY"])
     if "PORTAL_AUDIT_KEY" in os.environ and len(audit_key) < 32:
         raise ValueError("PORTAL_AUDIT_KEY must be at least 32 characters")
+    incident_minutes = {severity: bounded_int("PORTAL_INCIDENT_" + severity.upper() + "_MINUTES", default, 1, 10080)
+                        for severity, default in (("critical", 15), ("high", 60), ("medium", 240), ("low", 1440))}
+    if list(incident_minutes.values()) != sorted(incident_minutes.values()):
+        raise ValueError("Incident response targets must increase from critical to low")
     return {
+        "PORTAL_INCIDENT_RESPONSE_MINUTES": incident_minutes,
         "INSTALLED_APPS": [
             "django.contrib.auth", "django.contrib.contenttypes",
             "django.contrib.sessions", "django.contrib.messages", "config.catalog",
