@@ -22,6 +22,15 @@ class VendorIsolationTests(TestCase):
             if name!="product_photo":
                 self.assertEqual(self.client.post(reverse(name,kwargs=kwargs),{}).status_code,404)
         self.assertEqual(self.client.get(reverse("product_photo",kwargs={"pk":self.products[0].pk})).status_code,200)
+    def test_owned_draft_and_alternative_edit_load(self):
+        own = self.products[0]
+        own.status = "draft"
+        own.save(update_fields=["status"])
+        self.assertEqual(self.client.get(reverse("product_edit", kwargs={"pk": own.pk})).status_code, 200)
+        own.status = "alternative"
+        own.save(update_fields=["status"])
+        self.assertEqual(self.client.get(reverse("product_alternative", kwargs={"original": own.pk})).status_code, 200)
+
     def test_corrupt_cross_vendor_parent(self):
         Product.objects.filter(pk=self.products[0].pk).update(alternative_to=self.products[1])
         self.assertFalse(owned_products(self.profiles[0]).exists())

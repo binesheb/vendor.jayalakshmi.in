@@ -66,8 +66,9 @@ def edit(request, pk=None, original=None):
     if not profile:
         return vendor_denied(request)
     with transaction.atomic():
-        parent = get_object_or_404(owned_products(profile).select_for_update().defer("photo"),pk=original,status="alternative") if original else None
-        product = get_object_or_404(owned_products(profile).select_for_update(),pk=pk,status="draft") if pk else Product(vendor=profile,alternative_to=parent)
+        # Ownership checks join the nullable alternative parent. Lock only the product row.
+        parent = get_object_or_404(owned_products(profile).select_for_update(of=("self",)).defer("photo"),pk=original,status="alternative") if original else None
+        product = get_object_or_404(owned_products(profile).select_for_update(of=("self",)),pk=pk,status="draft") if pk else Product(vendor=profile,alternative_to=parent)
         form = ProductForm(request.POST if request.method=="POST" else None,request.FILES if request.method=="POST" else None,instance=product)
         if request.method=="POST" and form.is_valid():
             product = form.save(commit=False)
