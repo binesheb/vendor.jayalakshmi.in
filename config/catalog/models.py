@@ -136,3 +136,8 @@ class MFATicket(models.Model):
     challenge = models.BinaryField(null=True)
     challenge_kind = models.CharField(max_length=16, blank=True)
     pending_totp = models.TextField(blank=True)
+
+class PasswordHistory(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    encoded = models.CharField(max_length=128)
+    created = models.DateTimeField(auto_now_add=True)

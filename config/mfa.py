@@ -82,6 +82,8 @@ def start_password_login(request, user):
         bind_ticket(request, user)
         return redirect("mfa_challenge")
     login(request, user)
+    from config.password_security import start_session
+    start_session(request)
     request.session[VERIFIED_KEY] = state.version if state else 0
     request.session[RECENT_KEY] = int(time.time())
     return redirect("dashboard")
@@ -157,6 +159,8 @@ def complete(request, ticket, state, user):
     reset_failures(state)
     if not request.user.is_authenticated:
         login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+        from config.password_security import start_session
+        start_session(request)
     else:
         request.session.cycle_key()
     request.session.pop(TICKET_KEY, None)

@@ -1,4 +1,5 @@
 from django import forms
+from config.password_security import reset_password, remember_password, authorize_admin_reset
 from config.catalog.models import AuditEvent, VendorProfile
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
@@ -47,6 +48,8 @@ def accounts(request):
     if not request.user.is_superuser:
         return HttpResponseForbidden("Administrator access required.")
     if request.method=="POST" and request.POST.get("operation") in ("profile","reset"):
+        if request.POST["operation"]=="reset" and not authorize_admin_reset(request):
+            return HttpResponseForbidden("Recent MFA sign-in, administrator password and identity verification required.")
         from config.catalog.views import ProfileForm
         with transaction.atomic():
             target=get_object_or_404(get_user_model().objects.select_for_update(),pk=request.POST.get("user_id"),is_superuser=False,is_staff=False)
@@ -69,16 +72,16 @@ def accounts(request):
                 edit_form=ResetForm(request.POST)
                 if edit_form.is_valid():
                     try:
-                        validate_password(edit_form.cleaned_data["password"],target)
+                        reset_password(target, edit_form.cleaned_data["password"])
                     except forms.ValidationError as exc:
                         edit_form.add_error("password",exc)
                     else:
-                        target.set_password(edit_form.cleaned_data["password"])
-                        target.save(update_fields=["password"])
                         target.groups.add(Group.objects.get_or_create(name="Password change required")[0])
                         AuditEvent.objects.create(actor=request.user,target=target,action="password_reset")
                         return redirect("manage_accounts")
             return render(request,"accounts/manage.html",{"form":AccountForm(),"accounts":get_user_model().objects.filter(is_superuser=False).select_related("vendorprofile").prefetch_related("groups"),"edit_errors":edit_form.errors},status=400)
+    if request.method == "POST" and not request.is_secure():
+        return HttpResponseForbidden("Account creation requires HTTPS.")
     form = AccountForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
         try:
@@ -112,6 +115,7 @@ def toggle_account(request, user_id):
         VendorProfile.objects.filter(user=user).update(active=user.is_active)
         if not user.is_active:
             # Invalidate existing sessions even if the account is later reactivated.
+            remember_password(user)
             user.set_unusable_password()
             user.save(update_fields=["password"])
         from config.catalog.notifications import notify_admin
@@ -130,15 +134,15 @@ def reset_account(request, user_id):
     user = get_object_or_404(get_user_model(), pk=user_id, is_superuser=False, is_staff=False)
     form = ResetForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
+        if not authorize_admin_reset(request):
+            return HttpResponseForbidden("Recent MFA sign-in, administrator password and identity verification required.")
         with transaction.atomic():
             user = get_object_or_404(get_user_model().objects.select_for_update(), pk=user_id, is_superuser=False, is_staff=False)
             try:
-                validate_password(form.cleaned_data["password"], user)
+                reset_password(user, form.cleaned_data["password"])
             except forms.ValidationError as exc:
                 form.add_error("password", exc)
             else:
-                user.set_password(form.cleaned_data["password"])
-                user.save(update_fields=["password"])
                 user.groups.add(Group.objects.get_or_create(name="Password change required")[0])
                 from config.catalog.notifications import notify_admin
                 notify_admin("Password reset: "+user.username)

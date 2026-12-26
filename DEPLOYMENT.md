@@ -15,3 +15,6 @@ Preserve configuration, credentials, database and media. Check clean Git working
 
 ## Incremental implementation
 Maintain lifecycle scripts and existing recovery tests together. A verified isolated restore and documented off-host backup remain release gates; never interpret a healthy container as evidence of complete application recovery.
+
+### SRM-013 configuration and migration
+Preserving update applies migration 0014. Defaults and supported environment values are in [Password and session security](docs/PASSWORD-SESSION-SECURITY.md). Require trusted Mailcow HTTPS forwarding for password-bearing flows. Protect old password hashes in database backups; no clean-install for migration. Operator must test HTTPS sign-in, idle/absolute logout, MFA, administrator-assisted recovery and restore before production release.

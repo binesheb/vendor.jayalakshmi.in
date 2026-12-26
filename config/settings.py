@@ -27,5 +27,4 @@ if os.environ.get("PORTAL_ENABLE_ACCOUNTS", "0") == "1":
         SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     USE_TZ = True
     TIME_ZONE = "Asia/Kolkata"
-    SESSION_COOKIE_AGE = 60 * 60 * 12
     SESSION_EXPIRE_AT_BROWSER_CLOSE = False

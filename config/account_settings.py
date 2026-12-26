@@ -2,7 +2,16 @@
 import os
 from pathlib import Path
 
+def bounded_int(name, default, minimum, maximum):
+    value = int(os.environ.get(name, default))
+    if not minimum <= value <= maximum:
+        raise ValueError(f"{name} must be between {minimum} and {maximum}")
+    return value
+
 def account_settings():
+    absolute = bounded_int("PORTAL_SESSION_MAX_SECONDS", 43200, 300, 86400)
+    idle = bounded_int("PORTAL_SESSION_IDLE_SECONDS", 1800, 60, absolute)
+
     return {
         "INSTALLED_APPS": [
             "django.contrib.auth", "django.contrib.contenttypes",
@@ -14,6 +23,7 @@ def account_settings():
             "django.middleware.common.CommonMiddleware",
             "django.middleware.csrf.CsrfViewMiddleware",
             "django.contrib.auth.middleware.AuthenticationMiddleware",
+            "config.password_security.SessionDeadlineMiddleware",
             "config.mfa.MFAEnforcementMiddleware",
             "config.account_middleware.PasswordChangeRequiredMiddleware",
             "django.contrib.messages.middleware.MessageMiddleware",
@@ -31,10 +41,14 @@ def account_settings():
         }},
         "AUTH_PASSWORD_VALIDATORS": [
             {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-            {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 12}},
+            {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": bounded_int("PORTAL_PASSWORD_MIN_LENGTH", 12, 12, 64)}},
             {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
             {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+            {"NAME": "config.password_security.MaximumLengthValidator"},
         ],
+        "PORTAL_PASSWORD_HISTORY": bounded_int("PORTAL_PASSWORD_HISTORY", 5, 1, 10),
+        "PORTAL_SESSION_IDLE_SECONDS": idle,
+        "SESSION_COOKIE_AGE": absolute,
         "SESSION_COOKIE_HTTPONLY": True,
         "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": True,
