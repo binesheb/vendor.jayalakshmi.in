@@ -25,3 +25,6 @@ python manage.py test config.test_mfa config.test_rbac config.test_org_scope con
 ```
 
 The WebAuthn test constructs a synthetic software key and authenticator response, exercises the library's real cryptographic verification, and rejects replay/wrong origin. Browser/hardware differences, target PostgreSQL 17 deployment, production migration and recovery rehearsal are separate acceptance gates. Do not label them verified without evidence.
+
+## Session revocation regression
+All authenticated sessions record the factor-state version, including password-only sessions on optional accounts. Removing the final optional factor invalidates older password-only and MFA-verified sessions on their next protected request; the initiating session remains current, and fresh optional password sign-in remains available. Legacy password-only sessions remain compatible with untouched version-zero accounts. This is covered by the regression suite; no additional schema migration is needed.

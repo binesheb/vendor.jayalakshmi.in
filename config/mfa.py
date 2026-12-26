@@ -75,12 +75,14 @@ def bind_ticket(request, user):
 
 def start_password_login(request, user):
     request.session.flush()
-    if requires_mfa(user, MFAState.objects.filter(user=user).first()):
+    state = MFAState.objects.filter(user=user).first()
+    if requires_mfa(user, state):
         if not request.is_secure():
             return HttpResponseForbidden("MFA requires HTTPS. Use the configured secure portal URL.")
         bind_ticket(request, user)
         return redirect("mfa_challenge")
     login(request, user)
+    request.session[VERIFIED_KEY] = state.version if state else 0
     request.session[RECENT_KEY] = int(time.time())
     return redirect("dashboard")
 
@@ -181,7 +183,13 @@ class MFAEnforcementMiddleware:
         if name in {"logout", "health"}:
             return None
         state = MFAState.objects.filter(user=user).first()
-        if requires_mfa(user, state) and (not state or not enrolled(state) or request.session.get(VERIFIED_KEY) != state.version):
+        # Revocation must invalidate old sessions even when the last optional factor is removed.
+        version = state.version if state else 0
+        stale = request.session.get(VERIFIED_KEY, 0) != version
+        incomplete = requires_mfa(user, state) and (
+            not state or not enrolled(state) or request.session.get(VERIFIED_KEY) != version
+        )
+        if stale or incomplete:
             logout(request)
             return redirect("login")
         return None

@@ -219,3 +219,26 @@ class MFATests(TestCase):
         result=self.client.post(reverse("mfa_passkey_verify",args=["register"]),json.dumps(data),content_type="application/json",secure=True)
         self.assertEqual(result.status_code,403)
         self.assertNotIn("_auth_user_id",self.client.session)
+
+    def test_optional_last_factor_removal_revokes_other_sessions(self):
+        self.user.groups.clear()
+        old_password = Client()
+        self.assertRedirects(self.login(old_password),reverse("dashboard"),fetch_redirect_response=False)
+        self.assertRedirects(self.login(),reverse("dashboard"),fetch_redirect_response=False)
+        self.client.post(reverse("mfa_manage"),{"action":"add","password":PASSWORD},secure=True)
+        self.client.post(reverse("mfa_challenge"),{"action":"totp_setup"},secure=True)
+        ticket=MFATicket.objects.get(pk=self.client.session[mfa.TICKET_KEY])
+        secret=mfa.decrypt_secret(ticket.pending_totp)
+        response=self.client.post(reverse("mfa_challenge"),{"action":"totp_enroll","code":pyotp.TOTP(secret).now()},secure=True)
+        codes=response.context["codes"]
+        old_verified=Client()
+        self.login(old_verified)
+        old_verified.post(reverse("mfa_challenge"),{"action":"recovery","code":codes[0]},secure=True)
+        self.assertIn("_auth_user_id",old_verified.session)
+        self.assertEqual(self.client.post(reverse("mfa_manage"),{"action":"remove_totp","password":PASSWORD},secure=True).status_code,302)
+        for stale in (old_password,old_verified):
+            self.assertRedirects(stale.get(reverse("mfa_manage"),secure=True),reverse("login"),fetch_redirect_response=False)
+        self.assertEqual(self.client.get(reverse("mfa_manage"),secure=True).status_code,200)
+        fresh=Client()
+        self.assertRedirects(self.login(fresh),reverse("dashboard"),fetch_redirect_response=False)
+        self.assertEqual(fresh.get(reverse("mfa_manage"),secure=True).status_code,200)
