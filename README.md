@@ -1,6 +1,6 @@
 # Jayalakshmi Vendor Portal
 
-**Status: specification baseline; not deployable.**
+**Status: core workflow source present; production/release acceptance remains OPEN.**
 
 This repository is the single source of truth for requirements, architecture, application code, database migrations, deployment, security controls and verification. All changes target `main`. Never commit production credentials, vendor data or product images.
 
@@ -15,6 +15,9 @@ This repository is the single source of truth for requirements, architecture, ap
 - Future application code, migrations, automated tests and operational scripts must implement these records. Changes to requirements must update the relevant documentation and tests in the same change.
 
 ## Deployment target
-`/mnt/storage/appdata/vendor.jayalakshmi.in`. Planned scripts: install.sh, update.sh, backup.sh, restore.sh. PostgreSQL and persistent private image storage; HTTPS reverse proxy. These are design decisions, not implemented capabilities.
+`/mnt/storage/appdata/vendor.jayalakshmi.in`. Existing install.sh, update.sh and clean-install.sh plus database recovery helpers; standalone backup/restore and full recovery qualification remain open. PostgreSQL stores private normalized JPEG photos currently; HTTPS via Mailcow reverse proxy. See DEPLOYMENT.md for script contracts and release gates.
 
 Do not deploy until the roadmap release gates are verified. The repository is public; keep operational data and secrets outside Git.
+
+## Sourcing and procurement
+[D002 module specification](docs/SOURCING-PROCUREMENT.md), [architecture](ARCHITECTURE.md), and [SRM implementation roadmap](IMPLEMENTATION-ROADMAP.md) define the integrated target. No second application or new CI. Select products independently per photo/colour; approve, allocate, negotiate, and then (only after separately approved commercial authorization) issue PO and track fulfilment. No source implementation or production readiness implied by D002 documentation.

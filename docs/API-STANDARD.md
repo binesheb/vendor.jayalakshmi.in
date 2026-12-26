@@ -1,17 +1,4 @@
-# Compliance register — applicability review required
-India, including Kerala and Karnataka operations. This is a design register, not legal certification. Finance/legal owners to confirm applicability, effective dates, exemptions and evidence before release.
-| Area | Applicability / controls | Evidence |
-|---|---|---|
-| DPDP Act 2023 and Rules 2025 | phased commencement; personal contact and account data; notices, lawful purpose, minimization, rights, retention, processor controls, breach response | approved notice, rights and deletion tests |
-| IT Act / CERT-In directions | applicable entity and incidents; synchronized clocks, 180-day applicable logs in India, six-hour reporting for specified incidents | incident drill and log retention evidence |
-| GST | entity registrations, supply location, HSN, effective-dated rates, invoice particulars, credit/debit notes | finance-approved tax cases |
-| E-invoice / e-way bill | turnover, transaction, goods movement and exemptions determine applicability; verify current notifications | IRN/QR and shipment cases |
-| MSMED Act | qualifying micro/small suppliers; written terms max 45 days, otherwise appointed-day rules; track acceptance and disputes | finance-approved due-date cases |
-| Income tax | applicable withholding and payment rules, effective dates and thresholds | accountant-approved reconciliation |
-| Companies Act | applicable books and audit retention, accounting software audit trail where applicable | retention and audit evidence |
-| Contract / IP | vendor agreements, photo rights, trademark complaints | approved agreements and complaint process |
-| Legal Metrology / textile rules | applicable product packaging, labelling and declarations | category-specific checklist |
-Official verification sources: https://www.meity.gov.in/ ; https://www.cert-in.org.in/ ; https://cbic-gst.gov.in/ ; https://www.indiacode.nic.in/ ; https://www.incometax.gov.in/ ; https://www.mca.gov.in/ . All applicability statuses OPEN pending current legal review. Do not hardcode tax thresholds or claim compliance before signoff.
+# API standard — authorized target, not implemented
 
 ## Current route coverage matrix (source 765cb461a6db9cd417177cd3bc8284f8b3c1780e, 2026-12-25)
 No versioned REST business API was present in reviewed `config/urls.py`. `/health/` returns a service health response, not business data. Browser routes are not public integration APIs. The following map points to existing SRM IDs; no new scope or implementation approved. Preserve same domain validation in UI and API.
@@ -28,3 +15,7 @@ No versioned REST business API was present in reviewed `config/urls.py`. `/healt
 | SRM-137–140, 150–156 foundation | no separate contract/credentials/webhooks identified | OpenAPI, examples and scoped integration reads | credential lifecycle, idempotency, bulk validation, signed callbacks as individually approved | Proposed |
 
 API implementation acceptance: authentication and object/role/field authorization, shared domain rules, negative cross-vendor/showroom cases, versioned contract/examples, bounded pagination/filter, idempotency/concurrency and audit, valid/invalid requests, UI/source reconciliation and manual exact-commit evidence. Passwords, tokens, private document bytes and audit modification remain excluded from unrestricted read/write. No production API deployment in this change.
+
+
+## D002 procurement endpoint contract outline
+Proposed /api/v1 resources; endpoint paths finalised when each SRM API item is approved. Implement read/write at domain authorization level, not raw table CRUD. Resource operations: submissions (GET own/scoped, POST draft/batch/submit, private photo GET), review (GET queue/history, POST decision/alternative request), allocations (GET permitted version/projection, POST draft/confirm/revise/delivery groups), offers (GET thread, POST send/counter/accept/decline), POs (GET own issued/scoped, POST draft/submit/issue/amend/ack), shipments and receipts (GET scoped, POST dispatch/receipt/QC/disposition), master configuration/admin and reports (scoped filters, no arbitrary writes to audit/KPIs). Reference SRM-143–149; negotiation mapped SRM-070/146. Separate internal and vendor projections, no commercial internal-only remarks or central-only showroom breakdown exposed. No direct status writes. All business routes authenticated; credential scopes, actor and object policies, redaction, cursor pagination, version precondition and idempotency keys (same key/different payload conflict), structured validation errors, 409 stale updates, file content/bounds, concurrency and audit. UTC time/ISO 8601, decimal INR strings, stable UUID identifiers, OpenAPI examples and test cases. Document per-operation contract when approved. No API keys, endpoint implementation, or external integration created in D002. The prior compliance matrix relocated to COMPLIANCE.md.
