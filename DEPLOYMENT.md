@@ -24,3 +24,6 @@ Migration 0015 preserves existing counters. Follow [Login abuse protection](docs
 
 ### SRM-015 audit ledger
 Migration 0016 backfills existing account, login, decision and allocation history and adds append-only triggers. Back up before migration and preserve the audit key with the existing protected application secrets. Follow [Audit trail](docs/AUDIT-TRAIL.md) for verification, independently retained checkpoints, retention and restore gates. Do not downgrade or rotate the audit key in place; use an authorized recovery plan. No production deployment is authorized by SRM-015.
+
+### SRM-016 API credentials
+Migration 0017 adds an empty credential table and preserves prior authentication/ledger data. No default API credentials. See [API credentials](docs/API-CREDENTIALS.md) for manual tests and HTTPS, proxy header/log redaction, perimeter rate limits, secret custody, revocation and recovery gates. Do not downgrade or deploy without approval.

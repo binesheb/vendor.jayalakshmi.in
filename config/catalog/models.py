@@ -164,3 +164,24 @@ class AuditLedger(models.Model):
     previous = models.CharField(max_length=64)
     digest = models.CharField(max_length=64)
     payload = models.JSONField()
+
+
+class APICredential(models.Model):
+    """A service credential bound to an existing internal authorization principal."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    label = models.CharField(max_length=80)
+    owner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="api_credentials")
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="issued_api_credentials")
+    secret_digest = models.CharField(max_length=64, editable=False)
+    scopes = models.JSONField(default=list)
+    created = models.DateTimeField(auto_now_add=True)
+    expires = models.DateTimeField(db_index=True)
+    revoked = models.DateTimeField(null=True, blank=True)
+    revoked_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="revoked_api_credentials")
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(condition=models.Q(expires__gt=models.F("created")), name="api_credential_positive_lifetime"),
+            models.CheckConstraint(condition=(models.Q(revoked__isnull=True, revoked_by__isnull=True) |
+                models.Q(revoked__isnull=False, revoked_by__isnull=False)), name="api_credential_revocation_pair"),
+        ]

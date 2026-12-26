@@ -65,3 +65,6 @@ Shared sign-in flow enforces atomic account and client-network admission budgets
 
 ## SRM-015 approved centralized audit trail
 Maintain a permission-gated, append-only security and business activity ledger. Record actor (or pseudonymous login identity), event/outcome, target, UTC time and selected structured non-secret context for account, role, scope, MFA, login, master, submission, decision and allocation activity. Preserve existing history and detect ledger changes, gaps and truncation using an HMAC chain and independent checkpoints. See [Audit trail](docs/AUDIT-TRAIL.md) for access, historical coverage, retention and integrity limitations.
+
+## SRM-016 approved API credential foundation
+Authorized superusers with recent MFA and password confirmation issue and revoke expiring, individually scoped bearer credentials for eligible internal account owners. Random 256-bit secrets are displayed once and stored only as digests; never return secrets in listing or audit. Enforce HTTPS, current owner eligibility, expiration, revocation and explicit endpoint scope. Identity and service-status endpoints prove enforcement; business APIs remain separate approvals. See [API credentials](docs/API-CREDENTIALS.md).

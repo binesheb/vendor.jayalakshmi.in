@@ -74,3 +74,6 @@ Capacity target future 25+ showrooms; validate batch/upload limits, DB photo gro
 
 ## SRM-015 centralized audit architecture
 One PostgreSQL audit ledger and serialized head, with canonical HMAC-SHA256 chain, append-only row triggers, transactional business writes, and a separate operator verifier. Existing account and login tables remain for compatibility. Access uses explicit audit_read and unrestricted organization scope or superuser, with the vendor boundary retained. See [audit trail](docs/AUDIT-TRAIL.md) for threat model, key management and external checkpoint requirement.
+
+## SRM-016 API credential architecture
+Dedicated APICredential table and bearer-only scope guard (no Django session login). Tokens contain a UUID and 256 random secret bits; digest verification uses constant-time comparison. Superuser issuance/revocation requires recent MFA and password confirmation, transactional audit, and explicit allowlisted scopes. Identity and service-status endpoints only; no business resource APIs. Re-evaluate internal owner and organization on every request. See [API credentials](docs/API-CREDENTIALS.md).

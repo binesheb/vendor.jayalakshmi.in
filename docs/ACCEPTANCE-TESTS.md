@@ -5,3 +5,5 @@ SRM-013: use the test command and migration/recovery gates in [PASSWORD-SESSION-
 SRM-014: use [LOGIN-ABUSE.md](LOGIN-ABUSE.md) for the manual PostgreSQL concurrency, expiry, IP/account budget, spoofed proxy header, audit privacy, migration and actual proxy/staging release tests. No automatic CI.
 
 SRM-015: run the manual PostgreSQL test suite and integrity/upgrade checklist in [AUDIT-TRAIL.md](AUDIT-TRAIL.md); preserve independently retained checkpoint and verify after restore. Production key/retention/restore and workload qualifications remain gates. No CI.
+
+SRM-016: run manual API credential and existing regression suite, plus populated migration and audit verification per [API credentials](API-CREDENTIALS.md). Verify real Mailcow HTTPS, Authorization header redaction/forwarding, secret custody, network controls and restore/revocation procedure before deployment. No CI.

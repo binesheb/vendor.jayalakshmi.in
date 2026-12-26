@@ -27,3 +27,5 @@ python manage.py makemigrations --check --dry-run
 python manage.py test config.test_central_audit config.test_login_abuse config.test_password_security config.test_mfa config.test_rbac config.test_org_scope config.test_vendor_isolation config.test_acceptance config.test_security config.test_audit config.test_catalog_security config.test_unified_vendor config.test_standard_masters --noinput
 ```
 Production runtime (including actual deployed PostgreSQL version, key custody, retention, restore, HTTPS/proxy integration and expected workload) was not tested. No CI or production deployment.
+
+SRM-016 extends the ledger with `api_credential_created` and `api_credential_revoked` in the same transaction as the lifecycle changes. Actor, credential UUID, owner ID, scopes and expiry only; no secret, digest or free-text label. Duplicate revocation does not create another event. API authentication attempts are not recorded in this ledger by SRM-016; dedicated API abuse protection and access logging remain later gates.
