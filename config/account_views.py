@@ -1,3 +1,4 @@
+from config import audit as activity_audit
 from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import AuthenticationForm, PasswordChangeForm
@@ -60,8 +61,8 @@ def change_password(request):
                     remember_password(user)
                     user = form.save()
                     user.groups.remove(*user.groups.filter(name="Password change required"))
-                    AuditEvent.objects.create(actor=user, target=user, action="password_changed")
                     update_session_auth_hash(request, user)
+                    activity_audit.account(actor=user, target=user, action="password_changed")
                     return redirect("dashboard")
     else:
         form = PasswordChangeForm(request.user)
@@ -80,5 +81,7 @@ def dashboard(request):
 @require_POST
 @login_required
 def sign_out(request):
+    user = request.user
     logout(request)
+    activity_audit.account(actor=user,target=user,action="logout")
     return redirect("login")

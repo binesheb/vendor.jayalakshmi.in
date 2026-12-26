@@ -1,3 +1,4 @@
+from config import audit as activity_audit
 from django import forms
 from django.contrib.auth.models import Group, Permission
 from django.contrib.auth import get_user_model
@@ -38,11 +39,11 @@ def roles(request):
                     target.groups.remove(group)
                 else:
                     return HttpResponseForbidden()
-                AuditEvent.objects.create(actor=request.user,target=target,action="role_assignment_changed")
+                activity_audit.account(actor=request.user,target=target,action="role_assignment_changed")
                 return redirect("manage_roles")
             if form.is_valid():
                 group,_=Group.objects.get_or_create(name="Portal: "+form.cleaned_data["name"])
                 group.permissions.set(form.cleaned_data["permissions"])
-                AuditEvent.objects.create(actor=request.user,target=request.user,action="role_permissions_changed")
+                activity_audit.account(actor=request.user,target=request.user,action="role_permissions_changed")
                 return redirect("manage_roles")
     return render(request,"accounts/roles.html",{"form":form,"roles":Group.objects.filter(name__startswith="Portal: ").prefetch_related("permissions"),"users":get_user_model().objects.filter(is_superuser=False,is_staff=False).exclude(groups__name="Vendor")})

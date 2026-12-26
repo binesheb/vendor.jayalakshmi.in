@@ -3,3 +3,5 @@ No automatic CI by owner decision. Retain manual/local automated tests. Record e
 SRM-013: use the test command and migration/recovery gates in [PASSWORD-SESSION-SECURITY.md](PASSWORD-SESSION-SECURITY.md). Test both password-reset endpoints, reuse prevention, current/other session distinction, deadlines and preserved MFA; verify configured values and legacy-session transition. No automated CI.
 
 SRM-014: use [LOGIN-ABUSE.md](LOGIN-ABUSE.md) for the manual PostgreSQL concurrency, expiry, IP/account budget, spoofed proxy header, audit privacy, migration and actual proxy/staging release tests. No automatic CI.
+
+SRM-015: run the manual PostgreSQL test suite and integrity/upgrade checklist in [AUDIT-TRAIL.md](AUDIT-TRAIL.md); preserve independently retained checkpoint and verify after restore. Production key/retention/restore and workload qualifications remain gates. No CI.

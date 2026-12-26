@@ -7,6 +7,7 @@ from django.views.decorators.http import require_safe, require_http_methods
 from .models import Product, Decision, Master, VendorProfile
 
 from config.rbac import permitted
+from config import audit as activity_audit
 
 def allowed(user):
     return permitted(user,"review_read")
@@ -48,11 +49,12 @@ def detail(request,pk):
             if form.cleaned_data["expected"]!=version or product.status not in ("submitted","hold"):
                 return HttpResponse("Decision changed or product already finalised. Reload the page.",status=409)
             state = form.cleaned_data["decision"]
-            Decision.objects.create(product=product,actor=request.user,previous=product.status,decision=state,remarks=form.cleaned_data["remarks"])
+            entry = Decision.objects.create(product=product,actor=request.user,previous=product.status,decision=state,remarks=form.cleaned_data["remarks"])
             product.status=state
             product.save(update_fields=["status"])
             from .notifications import notify
             notify(product.vendor.user,"Product: "+product.get_status_display(),product)
+            activity_audit.decision(entry)
             return redirect("review_detail",pk=pk)
         return render(request,"accounts/review_detail.html",{"product":product,"history":history,"form":form})
 

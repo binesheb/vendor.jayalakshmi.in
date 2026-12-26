@@ -10,7 +10,8 @@ from django.db import connection, transaction
 from django.utils import timezone
 from django.utils.crypto import salted_hmac
 
-from config.catalog.models import LoginThrottle, LoginSecurityEvent
+from config.catalog.models import LoginThrottle
+from config import audit as activity_audit
 
 
 def canonical_ip(value):
@@ -80,7 +81,7 @@ def _at_limit(row, limit, now):
 
 
 def record(admission, kind):
-    LoginSecurityEvent.objects.create(kind=kind, account_key=admission.account, client_key=admission.client)
+    activity_audit.login_event(kind, admission.account, admission.client)
 
 
 def reserve(request):

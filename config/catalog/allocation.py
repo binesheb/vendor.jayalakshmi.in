@@ -6,6 +6,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from .models import Product, Master, Allocation
 from config.rbac import permitted
+from config import audit as activity_audit
 
 @never_cache
 @require_http_methods(["GET","POST"])
@@ -35,10 +36,11 @@ def allocate(request, pk):
             if total>product.quantity or (confirmed and total==0):
                 form.add_error(None,"Allocation must not exceed available quantity; confirmation requires a positive total.")
             else:
-                Allocation.objects.create(product=product,actor=request.user,mode=form.cleaned_data["mode"],quantities=quantities,total=total,value=product.price*total,confirmed=confirmed)
+                entry = Allocation.objects.create(product=product,actor=request.user,mode=form.cleaned_data["mode"],quantities=quantities,total=total,value=product.price*total,confirmed=confirmed)
                 if confirmed:
                     from .notifications import notify
                     notify(product.vendor.user,"Showroom allocation confirmed",product)
+                activity_audit.allocation(entry)
                 return redirect("allocate_product",pk=pk)
         history = list(Allocation.objects.filter(product=product).select_related("actor").order_by("-pk"))
         names = {str(s.pk):s.name for s in Master.objects.filter(kind="showroom")}

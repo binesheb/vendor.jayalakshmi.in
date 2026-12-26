@@ -1,3 +1,4 @@
+from config import audit as activity_audit
 from django import forms
 from django.contrib.auth import get_user_model
 from django.db import transaction
@@ -30,7 +31,7 @@ def scopes(request):
         with transaction.atomic():
             if department and dept.is_valid():
                 dept.save()
-                AuditEvent.objects.create(actor=request.user,target=request.user,action="department_created")
+                activity_audit.account(actor=request.user,target=request.user,action="department_created")
                 return redirect("manage_scopes")
             if not department and form.is_valid():
                 data=form.cleaned_data
@@ -40,6 +41,6 @@ def scopes(request):
                 scope,_=OrganizationalScope.objects.update_or_create(user=user,defaults={"unrestricted":data["unrestricted"]})
                 scope.showrooms.set(data["showrooms"])
                 scope.departments.set(data["departments"])
-                AuditEvent.objects.create(actor=request.user,target=user,action="organizational_scope_changed")
+                activity_audit.account(actor=request.user,target=user,action="organizational_scope_changed")
                 return redirect("manage_scopes")
     return render(request,"accounts/scopes.html",{"form":form,"dept":dept,"scopes":OrganizationalScope.objects.select_related("user").prefetch_related("showrooms","departments")})

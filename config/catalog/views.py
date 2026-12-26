@@ -8,6 +8,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 from .models import Master, VendorProfile
 from config.rbac import permitted
+from config import audit as activity_audit
 
 class MasterForm(forms.ModelForm):
     class Meta:
@@ -55,7 +56,8 @@ def manage(request, section="master", pk=None):
     if request.method=="POST" and form.is_valid():
         try:
             with transaction.atomic():
-                form.save()
+                item = form.save()
+                activity_audit.master(request.user,item,pk is None)
             return redirect("catalog_manage",section=section)
         except IntegrityError:
             form.add_error(None,"A matching record already exists.")

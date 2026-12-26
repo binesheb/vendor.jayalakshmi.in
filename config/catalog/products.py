@@ -9,6 +9,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from .models import Product, Master, VendorProfile, Allocation
 
 from config.vendor_access import active_vendor, owned_products
+from config import audit as activity_audit
 
 def vendor(request):
     return active_vendor(request.user)
@@ -81,6 +82,7 @@ def edit(request, pk=None, original=None):
             if product.status == "submitted":
                 from .notifications import notify_purchase
                 notify_purchase("Alternative submitted" if product.alternative_to_id else "New product submitted",product)
+            activity_audit.product(request.user,product)
             return redirect("product_history")
     return render(request,"accounts/product_form.html",{"form":form,"product":product,"parent":parent or product.alternative_to,"colour_swatches":dict(Master.objects.filter(kind="colour",active=True).values_list("pk","code"))})
 

@@ -23,6 +23,9 @@ def account_settings():
     absolute = bounded_int("PORTAL_SESSION_MAX_SECONDS", 43200, 300, 86400)
     idle = bounded_int("PORTAL_SESSION_IDLE_SECONDS", 1800, 60, absolute)
 
+    audit_key = os.environ.get("PORTAL_AUDIT_KEY", os.environ["DJANGO_SECRET_KEY"])
+    if "PORTAL_AUDIT_KEY" in os.environ and len(audit_key) < 32:
+        raise ValueError("PORTAL_AUDIT_KEY must be at least 32 characters")
     return {
         "INSTALLED_APPS": [
             "django.contrib.auth", "django.contrib.contenttypes",
@@ -57,6 +60,7 @@ def account_settings():
             {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
             {"NAME": "config.password_security.MaximumLengthValidator"},
         ],
+        "PORTAL_AUDIT_KEY": audit_key,
         "PORTAL_LOGIN_ACCOUNT_LIMIT": bounded_int("PORTAL_LOGIN_ACCOUNT_LIMIT", 10, 3, 50),
         "PORTAL_LOGIN_IP_LIMIT": bounded_int("PORTAL_LOGIN_IP_LIMIT", 200, 10, 2000),
         "PORTAL_LOGIN_WINDOW_SECONDS": bounded_int("PORTAL_LOGIN_WINDOW_SECONDS", 900, 60, 3600),

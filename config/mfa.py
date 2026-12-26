@@ -1,4 +1,5 @@
 """Password-bound MFA tickets, factor verification and session enforcement."""
+from config import audit as activity_audit
 import base64
 import hashlib
 import secrets
@@ -24,7 +25,7 @@ TTL = timedelta(minutes=5)
 DEFAULT_REQUIRED_ROLES = {"purchase", "finance", "administrator", "admin", "portal: purchase", "portal: finance", "portal: administrator", "portal: admin"}
 
 def audit(user, action, actor=None):
-    AuditEvent.objects.create(actor=actor or user, target=user, action=action)
+    activity_audit.account(actor=actor or user, target=user, action=action)
 
 def role_required(user):
     if user.is_superuser or user.is_staff:
@@ -86,6 +87,7 @@ def start_password_login(request, user):
     start_session(request)
     request.session[VERIFIED_KEY] = state.version if state else 0
     request.session[RECENT_KEY] = int(time.time())
+    audit(user, "login_completed")
     return redirect("dashboard")
 
 def locked_context(request):

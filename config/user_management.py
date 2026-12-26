@@ -1,3 +1,4 @@
+from config import audit as activity_audit
 from django import forms
 from config.password_security import reset_password, remember_password, authorize_admin_reset
 from config.catalog.models import AuditEvent, VendorProfile
@@ -66,7 +67,7 @@ def accounts(request):
                 edit_form=ProfileForm(data,instance=profile)
                 if edit_form.is_valid():
                     edit_form.save()
-                    AuditEvent.objects.create(actor=request.user,target=target,action="vendor_profile_updated")
+                    activity_audit.account(actor=request.user,target=target,action="vendor_profile_updated")
                     return redirect("manage_accounts")
             else:
                 edit_form=ResetForm(request.POST)
@@ -77,7 +78,7 @@ def accounts(request):
                         edit_form.add_error("password",exc)
                     else:
                         target.groups.add(Group.objects.get_or_create(name="Password change required")[0])
-                        AuditEvent.objects.create(actor=request.user,target=target,action="password_reset")
+                        activity_audit.account(actor=request.user,target=target,action="password_reset")
                         return redirect("manage_accounts")
             return render(request,"accounts/manage.html",{"form":AccountForm(),"accounts":get_user_model().objects.filter(is_superuser=False).select_related("vendorprofile").prefetch_related("groups"),"edit_errors":edit_form.errors},status=400)
     if request.method == "POST" and not request.is_secure():
@@ -96,7 +97,7 @@ def accounts(request):
                     VendorProfile.objects.create(user=user,business_name=data["business_name"],contact_person=data["name"],phone=data["phone"],email=data["email"],address=data["address"],gstin=data["gstin"].upper(),mode=data["mode"] or "both",active=True)
                 from config.catalog.notifications import notify_admin
                 notify_admin("Account created: "+user.username)
-                AuditEvent.objects.create(actor=request.user,target=user,action="account_created")
+                activity_audit.account(actor=request.user,target=user,action="account_created")
             return redirect("manage_accounts")
         except IntegrityError:
             form.add_error("username","Username already exists.")
@@ -120,7 +121,7 @@ def toggle_account(request, user_id):
             user.save(update_fields=["password"])
         from config.catalog.notifications import notify_admin
         notify_admin(("Account enabled: " if user.is_active else "Account disabled: ")+user.username)
-        AuditEvent.objects.create(actor=request.user,target=user,action="account_enabled" if user.is_active else "account_disabled")
+        activity_audit.account(actor=request.user,target=user,action="account_enabled" if user.is_active else "account_disabled")
     return redirect("manage_accounts")
 
 class ResetForm(forms.Form):
@@ -146,6 +147,6 @@ def reset_account(request, user_id):
                 user.groups.add(Group.objects.get_or_create(name="Password change required")[0])
                 from config.catalog.notifications import notify_admin
                 notify_admin("Password reset: "+user.username)
-                AuditEvent.objects.create(actor=request.user,target=user,action="password_reset")
+                activity_audit.account(actor=request.user,target=user,action="password_reset")
                 return redirect("manage_accounts")
     return render(request,"accounts/reset.html",{"form":form,"target":user})

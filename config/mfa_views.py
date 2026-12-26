@@ -52,8 +52,9 @@ def _enrollment_success(request, ticket, state, user, first):
     state.version += 1
     state.save(update_fields=["force_enrollment", "version"])
     codes = mfa.new_recovery_codes(state) if first else None
+    response = _success(request, ticket, state, user, codes)
     mfa.audit(user, "mfa_factor_enrolled")
-    return _success(request, ticket, state, user, codes)
+    return response
 
 @never_cache
 @require_http_methods(["GET", "POST"])
@@ -86,8 +87,9 @@ def challenge(request):
             state.save(update_fields=["last_totp_step"])
             return _success(request, ticket, state, user)
         elif action == "recovery" and mfa.enrolled(state) and mfa.consume_recovery(state, code):
+            response = _success(request, ticket, state, user)
             mfa.audit(user, "mfa_recovery_used")
-            return _success(request, ticket, state, user)
+            return response
         mfa.failure(state, user)
         return _context(request, ticket, state, user, error="Invalid authentication or action.")
 
@@ -171,8 +173,8 @@ def passkey_verify(request, kind):
                 state.version += 1
                 state.save(update_fields=["force_enrollment", "version"])
                 codes = mfa.new_recovery_codes(state) if first else None
-                mfa.audit(user, "mfa_factor_enrolled")
                 mfa.complete(request, ticket, state, user)
+                mfa.audit(user, "mfa_factor_enrolled")
                 if codes:
                     return JsonResponse({"codes": codes})
                 return JsonResponse({"ok": True})

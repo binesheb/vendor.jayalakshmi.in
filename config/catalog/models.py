@@ -149,3 +149,18 @@ class LoginSecurityEvent(models.Model):
     account_key = models.CharField(max_length=64)
     client_key = models.CharField(max_length=64)
     created = models.DateTimeField(auto_now_add=True, db_index=True)
+
+class AuditHead(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    sequence = models.PositiveBigIntegerField(default=0)
+    digest = models.CharField(max_length=64, default="0" * 64)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(id=1), name="audit_head_singleton")]
+
+
+class AuditLedger(models.Model):
+    sequence = models.PositiveBigIntegerField(primary_key=True)
+    previous = models.CharField(max_length=64)
+    digest = models.CharField(max_length=64)
+    payload = models.JSONField()

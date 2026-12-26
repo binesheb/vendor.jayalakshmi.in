@@ -62,3 +62,6 @@ Configurable minimum password length, bounded historical reuse checks for change
 
 ## SRM-014 approved login abuse protection
 Shared sign-in flow enforces atomic account and client-network admission budgets before password verification, generic retry responses and scoped pseudonymous security events. Unverified forwarding headers cannot alter client buckets. Existing MFA/password-change protection retained. Refer to [Login abuse protection](docs/LOGIN-ABUSE.md) for defaults, validation, acceptance and operational prerequisites.
+
+## SRM-015 approved centralized audit trail
+Maintain a permission-gated, append-only security and business activity ledger. Record actor (or pseudonymous login identity), event/outcome, target, UTC time and selected structured non-secret context for account, role, scope, MFA, login, master, submission, decision and allocation activity. Preserve existing history and detect ledger changes, gaps and truncation using an HMAC chain and independent checkpoints. See [Audit trail](docs/AUDIT-TRAIL.md) for access, historical coverage, retention and integrity limitations.

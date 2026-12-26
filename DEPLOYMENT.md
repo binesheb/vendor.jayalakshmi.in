@@ -21,3 +21,6 @@ Preserving update applies migration 0014. Defaults and supported environment val
 
 ### SRM-014 login throttling
 Migration 0015 preserves existing counters. Follow [Login abuse protection](docs/LOGIN-ABUSE.md) for configurable limits and exact trusted proxy peer verification. By default only transport-peer IP is used; do not set trusted proxy addresses until Mailcow overwrite behavior and backend isolation are validated. Shared-proxy budget qualification and audit retention remain release gates. No production configuration changes by this milestone.
+
+### SRM-015 audit ledger
+Migration 0016 backfills existing account, login, decision and allocation history and adds append-only triggers. Back up before migration and preserve the audit key with the existing protected application secrets. Follow [Audit trail](docs/AUDIT-TRAIL.md) for verification, independently retained checkpoints, retention and restore gates. Do not downgrade or rotate the audit key in place; use an authorized recovery plan. No production deployment is authorized by SRM-015.
