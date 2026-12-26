@@ -88,5 +88,8 @@ def activity(request):
     if not permitted(request.user,"audit_read"):
         return HttpResponseForbidden("Administrator access required.")
     from django.core.paginator import Paginator
+    from .models import LoginSecurityEvent
     records=AuditEvent.objects.select_related("actor","target").order_by("-pk")
-    return render(request,"accounts/activity.html",{"records":Paginator(records,50).get_page(request.GET.get("page"))})
+    security=LoginSecurityEvent.objects.order_by("-pk")
+    return render(request,"accounts/activity.html",{"records":Paginator(records,50).get_page(request.GET.get("page")),
+        "security":Paginator(security,50).get_page(request.GET.get("security_page"))})

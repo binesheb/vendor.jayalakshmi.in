@@ -1,12 +1,23 @@
 """Phase 1 settings; activated by deployment integration."""
 import os
 from pathlib import Path
+from ipaddress import ip_address
 
 def bounded_int(name, default, minimum, maximum):
     value = int(os.environ.get(name, default))
     if not minimum <= value <= maximum:
         raise ValueError(f"{name} must be between {minimum} and {maximum}")
     return value
+
+def trusted_proxy_addresses():
+    addresses = set()
+    for value in os.environ.get("PORTAL_LOGIN_TRUSTED_PROXIES", "").split(","):
+        if value.strip():
+            addr = ip_address(value.strip())
+            if getattr(addr, "scope_id", None):
+                raise ValueError("Trusted proxy must be an exact unscoped IP address")
+            addresses.add(str(getattr(addr, "ipv4_mapped", None) or addr))
+    return frozenset(addresses)
 
 def account_settings():
     absolute = bounded_int("PORTAL_SESSION_MAX_SECONDS", 43200, 300, 86400)
@@ -46,6 +57,10 @@ def account_settings():
             {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
             {"NAME": "config.password_security.MaximumLengthValidator"},
         ],
+        "PORTAL_LOGIN_ACCOUNT_LIMIT": bounded_int("PORTAL_LOGIN_ACCOUNT_LIMIT", 10, 3, 50),
+        "PORTAL_LOGIN_IP_LIMIT": bounded_int("PORTAL_LOGIN_IP_LIMIT", 200, 10, 2000),
+        "PORTAL_LOGIN_WINDOW_SECONDS": bounded_int("PORTAL_LOGIN_WINDOW_SECONDS", 900, 60, 3600),
+        "PORTAL_LOGIN_TRUSTED_PROXIES": trusted_proxy_addresses(),
         "PORTAL_PASSWORD_HISTORY": bounded_int("PORTAL_PASSWORD_HISTORY", 5, 1, 10),
         "PORTAL_SESSION_IDLE_SECONDS": idle,
         "SESSION_COOKIE_AGE": absolute,

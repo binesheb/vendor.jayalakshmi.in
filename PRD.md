@@ -59,3 +59,6 @@ Owner authorized extending the existing vendor portal and preparing PRD, archite
 
 ## SRM-013 approved password/session extension
 Configurable minimum password length, bounded historical reuse checks for change/reset and idle/absolute session deadlines; current sessions and pending password-bound MFA tickets invalidated on credential reset, except initiating session on authenticated self-change. Privileged-assisted reset requires verified recent MFA, password confirmation and independent identity verification. Existing accounts remain intact; history starts on first credential change. See [password and session security](docs/PASSWORD-SESSION-SECURITY.md). No public registration or email recovery introduced.
+
+## SRM-014 approved login abuse protection
+Shared sign-in flow enforces atomic account and client-network admission budgets before password verification, generic retry responses and scoped pseudonymous security events. Unverified forwarding headers cannot alter client buckets. Existing MFA/password-change protection retained. Refer to [Login abuse protection](docs/LOGIN-ABUSE.md) for defaults, validation, acceptance and operational prerequisites.

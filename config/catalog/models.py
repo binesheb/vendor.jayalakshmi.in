@@ -78,6 +78,7 @@ class LoginThrottle(models.Model):
     key = models.CharField(max_length=64,primary_key=True)
     count = models.PositiveIntegerField(default=0)
     expires = models.DateTimeField(db_index=True)
+    blocked_logged = models.BooleanField(default=False)
 
 class AuditEvent(models.Model):
     actor = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.PROTECT,related_name="+")
@@ -141,3 +142,10 @@ class PasswordHistory(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     encoded = models.CharField(max_length=128)
     created = models.DateTimeField(auto_now_add=True)
+
+class LoginSecurityEvent(models.Model):
+    kind = models.CharField(max_length=24, choices=[(x, x.replace("_", " ").title()) for x in (
+        "password_rejected", "password_verified", "account_throttled", "ip_throttled")])
+    account_key = models.CharField(max_length=64)
+    client_key = models.CharField(max_length=64)
+    created = models.DateTimeField(auto_now_add=True, db_index=True)

@@ -18,3 +18,6 @@ Maintain lifecycle scripts and existing recovery tests together. A verified isol
 
 ### SRM-013 configuration and migration
 Preserving update applies migration 0014. Defaults and supported environment values are in [Password and session security](docs/PASSWORD-SESSION-SECURITY.md). Require trusted Mailcow HTTPS forwarding for password-bearing flows. Protect old password hashes in database backups; no clean-install for migration. Operator must test HTTPS sign-in, idle/absolute logout, MFA, administrator-assisted recovery and restore before production release.
+
+### SRM-014 login throttling
+Migration 0015 preserves existing counters. Follow [Login abuse protection](docs/LOGIN-ABUSE.md) for configurable limits and exact trusted proxy peer verification. By default only transport-peer IP is used; do not set trusted proxy addresses until Mailcow overwrite behavior and backend isolation are validated. Shared-proxy budget qualification and audit retention remain release gates. No production configuration changes by this milestone.
