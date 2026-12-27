@@ -431,3 +431,19 @@ Independent synthetic PostgreSQL 16.2 loopback run (Python 3.12.16, Django 5.2.2
 
 Owner approved separately. Baseline main `3574dfcee6fe525709c94badd78de942173f6cee`. Shared sign-in service now atomically reserves account and network budgets; exact allowlisted proxy peer required for sanitized X-Real-IP, no X-Forwarded-For trust; generic Retry-After, bounded throttle cleanup and scoped pseudonymous security events. LoginThrottle migration 0015 preserves prior counters. Existing MFA and independent password-change limits remain. See [LOGIN-ABUSE.md](docs/LOGIN-ABUSE.md). Neither proxy configuration nor production deployment changed; comprehensive audit integrity and approved evidence retention remain SRM-015.
 Manual evidence: PostgreSQL 16.2 disposable loopback, Python 3.12.16, Django 5.2.20; first 55/56 passed (audit UI assertion had incorrect title casing), corrected the test, final **56/56 passed** including 8-worker concurrent same-account and distinct-account same-IP admission tests. Django system check clean, makemigrations --check --dry-run no changes. Applied catalog migration 0014, populated a synthetic user and active 7-count throttle bucket, applied 0015 and verified user credential and counter unchanged and new flag false. Stopped and removed isolated cluster. PostgreSQL 17, populated-data/restore, actual Mailcow peer and backend isolation, retention and physical device release gates remain open. No automatic CI. No next milestone approval implied.
+
+
+## 2026-12-27 — Change 01: SRM-015–020 security evidence reconciliation
+
+Owner-approved documentation-only review at source revision `f475d9e85603921f877015c4c677c59bffaee4d5`. Existing roadmap rows already record approved scope and historical manual PostgreSQL results. Independently inspected implementation commit file inventories and current source/test declarations; the following records distinguish authored tests from historical execution claims. No tests were rerun in this review.
+
+| ID | Implementation commit | Migration | Current source / test module | Declared tests | Previously recorded cumulative manual result | Outstanding qualification |
+|---|---|---|---|---:|---|---|
+| SRM-015 | `1a28a1973bee249503835b1818f464878e7b7463` | 0016 | config/audit.py / config/test_central_audit.py | 7 | 63/63 | Independent checkpoint retention, restore and production validation |
+| SRM-016 | `e2bda698f562116b40a68f000a7e61e10db36fb0` | 0017 | config/api_credentials.py / config/test_api_credentials.py | 8 | 71/71 | Production HTTPS and credential lifecycle; business API scope separately governed |
+| SRM-017 | `f27e89ad803cccbc701e63b2b2876e64e95f7582` | 0018 | config/catalog/documents.py / config/test_private_documents.py | 10 | 81/81 | Malware/sandbox, retention and restore; passive copies only |
+| SRM-018 | `8c532bf1d2b6730427c8ea00bf5442eba920116c` | 0019 | config/catalog/incidents.py / config/test_security_incidents.py | 8 | 89/89 | Live incident drill and external reporting qualification |
+| SRM-019 | `08925817f2bfd704c4cef9909b5ae705de340f92` | 0020 | config/approvals.py / config/test_maker_checker.py | 9 | 98/98 | Production RBAC/scope approval workflow; other operations separately governed |
+| SRM-020 | `f3a4694df9060a26570f692d905645806f5ba6e7` | 0021 | config/session_security.py / config/test_active_sessions.py | 11 | 109/109 | Staged browser/device, retention and session revocation qualification |
+
+All six remain implemented with historical local regression evidence, not production-verified. The 53 declared tests are consistent with the recorded cumulative increase from 56 to 109; this is a declaration-count cross-check, not independent execution evidence. PostgreSQL 17 target, representative populated migration/restore and applicable staged HTTPS/device gates remain open. No change to SRM-021/022, application code, migrations, CI, deployment or approval scope.
