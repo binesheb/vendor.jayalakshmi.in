@@ -16,3 +16,5 @@ SRM-019: protected role/scope routes submit immutable proposals with independent
 SRM-020: private per-user session registry, opaque UUID in Django session, keyed key/auth digests and version checks, coarse device labels, server-side revocation enforced per request. Transaction control row prevents legacy adoption racing bulk revocation. Session rotation and lifecycle auditing complement SRM-012/013. See [Active sessions](ACTIVE-SESSIONS.md).
 
 SRM-021: transactional user/profile onboarding; user row locks serialize profile edit, reset and explicit lifecycle commands. Vendor sign-in and MFA-ticket verification require active account and profile; migration 0022 conservatively reconciles missing/mismatched identities. See [Vendor lifecycle](VENDOR-LIFECYCLE.md).
+
+SRM-022: stored generated vendor code from positive BigAutoField identity, uniqueness enforced in PostgreSQL; identity/owner and deletion guard; migration repairs a stale sequence without rewinding. Codes displayed in existing authorized pages and separate vendor rows in reports. See [Vendor codes](VENDOR-CODES.md).

@@ -53,7 +53,9 @@ def reports(request):
     for key,label in statuses.items():
         if key!="draft":
             add("Product status",label,counts.get(key,0))
-    for field,label in (("vendor__business_name","Vendor"),("category__name","Category"),("fabric__name","Fabric")):
+    for row in products.values("vendor__vendor_code","vendor__business_name").annotate(n=Count("pk")).order_by("vendor__vendor_code"):
+        add("Vendor",f'{row["vendor__vendor_code"]} · {row["vendor__business_name"]}',row["n"])
+    for field,label in (("category__name","Category"),("fabric__name","Fabric")):
         for row in products.values(field).annotate(n=Count("pk")).order_by(field):
             add(label,row[field],row["n"])
     for row in allocations.values("mode").annotate(n=Count("pk"),qty=Sum("total"),amount=Sum("value")):

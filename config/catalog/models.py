@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models.functions import Lower
+from django.db.models.functions import Cast, Concat, Greatest, Length, Lower, LPad
 
 class Master(models.Model):
     KINDS = [(x,x.title()) for x in ("category","fabric","design","colour","showroom")]
@@ -16,6 +16,15 @@ class Master(models.Model):
         return self.name
 
 class VendorProfile(models.Model):
+    # PostgreSQL computes this from the permanent identity, including on bulk
+    # and direct inserts. Pad to at least eight digits, never truncate.
+    vendor_code = models.GeneratedField(
+        expression=Concat(models.Value("VND-"),
+            LPad(Cast("id", models.TextField()),
+                 Greatest(models.Value(8), Length(Cast("id", models.TextField()))),
+                 models.Value("0")), output_field=models.CharField()),
+        output_field=models.CharField(max_length=23), db_persist=True, unique=True,
+    )
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     business_name = models.CharField(max_length=150)
     contact_person = models.CharField(max_length=150)
@@ -25,6 +34,12 @@ class VendorProfile(models.Model):
     gstin = models.CharField(max_length=15, blank=True)
     mode = models.CharField(max_length=20, choices=[("central","Centralised"),("direct","Direct showroom"),("both","Both")], default="both")
     active = models.BooleanField(default=True)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(id__gt=0), name="vendor_positive_identity")]
+
+    def __str__(self):
+        return f"{self.vendor_code} · {self.business_name}" if self.pk and not self._state.adding else self.business_name
 
 import uuid
 from decimal import Decimal

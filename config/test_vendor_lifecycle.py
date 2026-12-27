@@ -77,6 +77,7 @@ class VendorLifecycleTests(TestCase):
             self.assertEqual(self.client.post(self.toggle,{"action":"activate"},secure=True).status_code,302)
         self.user.refresh_from_db();self.profile.refresh_from_db()
         self.assertTrue(self.user.is_active and self.profile.active)
+        self.assertEqual(self.profile.vendor_code,f"VND-{self.profile.pk:08d}")
         self.assertEqual(AuditEvent.objects.filter(target=self.user,action="account_enabled").count(),1)
         self.assertEqual(self.login(Client(),OLD).status_code,200)
         self.assertEqual(self.login(Client(),NEW).status_code,302)
@@ -98,7 +99,11 @@ class VendorLifecycleTests(TestCase):
         self.assertFalse(VendorProfile.objects.filter(user__username="rollback-vendor").exists())
 
     def test_profile_repair_is_not_activation(self):
-        self.profile.delete()
+        # Simulate a legacy user that never had a profile; deleting an issued
+        # vendor identity is no longer permitted under SRM-022.
+        self.user=get_user_model().objects.create_user("missing-legacy-profile",password=OLD)
+        self.user.groups.add(Group.objects.get(name="Vendor"))
+        self.toggle=reverse("toggle_account",args=[self.user.pk])
         self.assertEqual(self.login(Client()).status_code,200)
         self.assertEqual(self.client.post(self.toggle,{"action":"activate"},secure=True).status_code,409)
         self.assertEqual(self.edit().status_code,302)

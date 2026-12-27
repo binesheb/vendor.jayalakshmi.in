@@ -25,3 +25,6 @@ Fresh isolated PostgreSQL 16.2, Django 5.2.20, synthetic credentials only:
 - New lifecycle tests cover duplicate normalized username, atomic rollback on audit failure, suspension replay, explicit activation/reset, session revocation, preserved product/decision/allocation/private-document relationships, profile owner/status tampering, missing-profile repair, HTTPS and denied unauthorized/malformed requests, conflicting roles and rejection of pending MFA for inactive profiles.
 
 Production qualification remains pending: staging upgrade on real data, operator review of legacy identities, actual browser/MFA and secure credential delivery, production-like concurrent operations and recovery drill. No CI workflow added or triggered; no production migration, deployment or live data touched. Profile edits preserve references, not versioned snapshots of personal data; later milestones cover vendor codes, contacts, addresses and verification.
+
+## SRM-022 extension
+Issued vendor codes are assigned automatically by the generated database column; they persist through all lifecycle operations. Physical profile deletion and reassignment of its PK or user are now denied by a database guard. Repair only genuinely missing historical profiles; no recreation of issued identities. Suspend instead of deleting. See [Vendor codes](VENDOR-CODES.md).
