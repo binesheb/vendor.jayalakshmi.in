@@ -8,6 +8,12 @@ def active_vendor(user):
         return None
     return VendorProfile.objects.filter(user=user,active=True).first()
 
+def vendor_login_allowed(user):
+    # Administrative roles retain their independent authentication policy.
+    if user.is_superuser or user.is_staff or not user.groups.filter(name="Vendor").exists():
+        return True
+    return active_vendor(user) is not None
+
 def owned_products(profile):
     if profile is None:
         return Product.objects.none()

@@ -14,3 +14,5 @@ SRM-018: versioned incident case with explicit severity/state/assignee and respo
 SRM-019: protected role/scope routes submit immutable proposals with independent assigned superuser, current MFA/password gate and 24-hour expiry; advisory/row locks, baseline revalidation and atomic execution plus append-only history/central audit. Other operations not registered in this allowlist retain their existing approval boundaries. See [Maker-checker](MAKER-CHECKER.md).
 
 SRM-020: private per-user session registry, opaque UUID in Django session, keyed key/auth digests and version checks, coarse device labels, server-side revocation enforced per request. Transaction control row prevents legacy adoption racing bulk revocation. Session rotation and lifecycle auditing complement SRM-012/013. See [Active sessions](ACTIVE-SESSIONS.md).
+
+SRM-021: transactional user/profile onboarding; user row locks serialize profile edit, reset and explicit lifecycle commands. Vendor sign-in and MFA-ticket verification require active account and profile; migration 0022 conservatively reconciles missing/mismatched identities. See [Vendor lifecycle](VENDOR-LIFECYCLE.md).

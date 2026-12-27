@@ -108,6 +108,9 @@ def locked_context(request):
             or not constant_time_compare(ticket.auth_hash, user.get_session_auth_hash())
             or (request.user.is_authenticated and request.user.pk != user.pk)):
         return None
+    from config.vendor_access import vendor_login_allowed
+    if not vendor_login_allowed(user):
+        return None
     return ticket, state, user
 
 def limited(state):

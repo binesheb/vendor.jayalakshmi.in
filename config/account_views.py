@@ -28,7 +28,10 @@ def sign_in(request):
             response["Retry-After"] = str(admission.retry_after)
             return response
         form = AuthenticationForm(request, data=request.POST)
-        if form.is_valid():
+        from config.vendor_access import vendor_login_allowed
+        if form.is_valid() and not vendor_login_allowed(form.get_user()):
+            form.add_error(None, form.get_invalid_login_error())
+        if not form.errors:
             login_abuse.record(admission, "password_verified")
             from config.mfa import start_password_login
             return start_password_login(request, form.get_user())

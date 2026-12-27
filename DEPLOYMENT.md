@@ -39,3 +39,6 @@ Migration 0020 introduces an empty approval register and immutable approval/even
 
 ### SRM-020 active sessions
 Migration 0021 adds empty session registry/control tables; existing authenticated sessions are not forcibly logged out and are adopted on next eligible protected request. Bulk revocation blocks unseen legacy sessions. Test actual HTTPS/MFA, multi-device revocation, key rotation, protected database restore and session retention policy before deployment; database restore can restore prior revocation state, requiring isolation and approved re-login procedure. See [Active sessions](docs/ACTIVE-SESSIONS.md). No CI or deployment.
+
+### SRM-021 vendor lifecycle
+Migration 0022 is a forward data reconciliation (no new columns). Back up and verify restore before upgrading; compare account/profile flag mismatches and missing profiles on a staging copy. Mismatched/missing vendor identities are left suspended, newly suspended usable credentials invalidated with prior hash retained and associated sessions revoked. Administrators must repair missing profiles, reset credentials via the existing MFA/identity gate as needed, and explicitly activate only verified accounts. No production deployment performed. See [Vendor lifecycle](docs/VENDOR-LIFECYCLE.md).

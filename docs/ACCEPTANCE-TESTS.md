@@ -15,3 +15,5 @@ SRM-018: run manual incident simulation and regression suite, populated migratio
 SRM-019: run manual maker-checker and existing regressions, populated 0019→0020 migration and audit integrity verification per [Maker-checker](MAKER-CHECKER.md). Test independent real administrator MFA and account/role recovery/restore on staging before production. No CI.
 
 SRM-020: run session and existing regressions, populated 0020→0021 upgrade and ledger verification per [Active sessions](ACTIVE-SESSIONS.md); test real browsers/devices, session-key rotations, revocation under multiple workers, cookie policies, staging restore/re-login and retention before production. No CI.
+
+SRM-021: manually run vendor lifecycle and existing regressions per [Vendor lifecycle](VENDOR-LIFECYCLE.md). Verify historical ownership, failure rollback, replay-safe transitions, session invalidation, legacy flag reconciliation and rejected cross-role or nonsuperuser operations. On staging, test populated upgrade, actual administrator MFA reset and production-like concurrent requests before release. No CI.

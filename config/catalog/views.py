@@ -28,12 +28,8 @@ class MasterForm(forms.ModelForm):
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = VendorProfile
-        fields = ["user","business_name","contact_person","phone","email","address","gstin","mode","active"]
-    def __init__(self,*args,**kwargs):
-        super().__init__(*args,**kwargs)
-        self.fields["user"].queryset = get_user_model().objects.filter(groups__name="Vendor",is_superuser=False,is_staff=False).exclude(groups__name="Purchase").distinct()
-        if self.instance.pk:
-            self.fields["user"].disabled = True
+        fields = ["business_name","contact_person","phone","email","address","gstin","mode"]
+    address = forms.CharField(widget=forms.Textarea,required=False,max_length=2000)
     def clean_gstin(self):
         value = self.cleaned_data["gstin"].upper()
         if value and not re.fullmatch(r"[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][0-9A-Z]Z[0-9A-Z]",value):
